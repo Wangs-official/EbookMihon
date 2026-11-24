@@ -46,6 +46,16 @@ data object SettingsAppearanceScreen : SearchableSettings {
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
             getDisplayGroup(uiPreferences = uiPreferences),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_status),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = uiPreferences.showBatteryPercentage,
+                        title = stringResource(MR.strings.pref_show_battery_percentage),
+                        subtitle = stringResource(MR.strings.pref_show_battery_percentage_summary),
+                    ),
+                ),
+            ),
         )
     }
 

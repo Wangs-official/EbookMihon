@@ -1120,4 +1120,7 @@
     <string name="eink_flash_summary">Refreshes the whole screen every 5 pages</string>
     <string name="eink_volume_keys">Turn pages with volume keys</string>
     <string name="eink_volume_keys_summary">Works in lists and the reader</string>
+    <string name="pref_category_status">Status</string>
+    <string name="pref_show_battery_percentage">Show battery percentage</string>
+    <string name="pref_show_battery_percentage_summary">Shows the percentage inside the battery icon</string>
 </resources>

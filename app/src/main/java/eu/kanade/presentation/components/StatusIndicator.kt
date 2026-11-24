@@ -10,7 +10,9 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +73,7 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
         UiPreferences.timeFormat(timeFormat, locale.platformLocale, is24HourSystem)
     }
     val timeText = time.format(formatter)
+    val showPercentage by remember { context.appGraph.uiPreferences.showBatteryPercentage }.collectAsState()
 
     val description = stringResource(
         MR.strings.status_indicator_description,
@@ -92,7 +95,21 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
             maxLines = 1,
         )
         Canvas(Modifier.size(width = 23.dp, height = 17.dp)) { drawWifi(color, wifi) }
-        Canvas(Modifier.size(width = 28.dp, height = 16.dp)) { drawBattery(color, battery) }
+        Box(contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(width = 28.dp, height = 16.dp)) {
+                drawBattery(color, battery, filled = !showPercentage)
+            }
+            if (showPercentage) {
+                Text(
+                    text = battery.toString(),
+                    fontSize = 9.sp,
+                    lineHeight = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    // Centred in the body, left of the terminal
+                    modifier = Modifier.padding(end = 3.dp),
+                )
+            }
+        }
     }
 }
 
@@ -183,7 +200,7 @@ private fun DrawScope.drawWifi(color: Color, connected: Boolean) {
 }
 
 // Proportions from the design's 28 × 16 battery glyph
-private fun DrawScope.drawBattery(color: Color, percent: Int) {
+private fun DrawScope.drawBattery(color: Color, percent: Int, filled: Boolean) {
     val scale = size.width / 28f
     drawRoundRect(
         color = color,
@@ -199,7 +216,7 @@ private fun DrawScope.drawBattery(color: Color, percent: Int) {
         cornerRadius = CornerRadius(1f * scale),
     )
     val fillWidth = 17f * scale * percent.coerceIn(0, 100) / 100f
-    if (fillWidth > 0f) {
+    if (filled && fillWidth > 0f) {
         drawRoundRect(
             color = color,
             topLeft = Offset(4f * scale, 4f * scale),

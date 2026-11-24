@@ -987,4 +987,7 @@
     <string name="eink_flash_summary">每 5 页执行一次全屏刷新</string>
     <string name="eink_volume_keys">音量键翻页</string>
     <string name="eink_volume_keys_summary">适用于列表与阅读器</string>
+    <string name="pref_category_status">状态显示</string>
+    <string name="pref_show_battery_percentage">显示电量百分比</string>
+    <string name="pref_show_battery_percentage_summary">开启后百分比显示在电池图标内</string>
 </resources>
