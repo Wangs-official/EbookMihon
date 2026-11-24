@@ -1,0 +1,18 @@
+{
+  "uniqueId": "com.google.fonts:noto-serif-sc",
+  "artifactVersion": "2.003",
+  "name": "Noto Serif SC",
+  "description": "Serif font for the titles, subset to the characters the app uses",
+  "website": "https://github.com/notofonts/noto-cjk",
+  "developers": [
+    {
+      "name": "Adobe"
+    },
+    {
+      "name": "Google"
+    }
+  ],
+  "licenses": [
+    "OFL-1.1"
+  ]
+}

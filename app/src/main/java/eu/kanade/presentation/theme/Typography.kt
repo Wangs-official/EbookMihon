@@ -4,13 +4,13 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import tachiyomi.presentation.core.theme.TitleFontFamily
 
 /**
- * Titles in serif, the rest in sans-serif. Uses the system families, which resolve to Noto Serif CJK and
- * Noto Sans CJK for Chinese, so the fonts don't have to be bundled.
+ * Titles in the bundled serif, the rest in the system sans-serif, which resolves to Noto Sans CJK for Chinese.
  */
 internal val AppTypography: Typography = Typography().run {
-    fun TextStyle.serif() = copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+    fun TextStyle.serif() = copy(fontFamily = TitleFontFamily, fontWeight = FontWeight.Bold)
     fun TextStyle.sans() = copy(fontFamily = FontFamily.SansSerif)
     copy(
         displayLarge = displayLarge.serif(),

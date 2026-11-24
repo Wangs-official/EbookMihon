@@ -201,6 +201,11 @@ baselineProfile {
     mergeIntoMain = true
 }
 
+aboutLibraries {
+    // Bundled assets that aren't dependencies, such as the title font
+    collect.configPath = layout.projectDirectory.dir("aboutlibraries")
+}
+
 dependencies {
     baselineProfile(projects.baselineProfile)
 

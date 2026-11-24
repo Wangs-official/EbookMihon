@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +31,7 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkIconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.TitleFontFamily
 import tachiyomi.presentation.core.util.collectAsState
 
 /**
@@ -88,7 +88,7 @@ fun EinkTitleRow(
         Box(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(
                 centeredTextStyle(fontSize = if (navigateUp == null) 38.sp else 30.sp).copy(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TitleFontFamily,
                     fontWeight = FontWeight.Bold,
                 ),
                 content = title,

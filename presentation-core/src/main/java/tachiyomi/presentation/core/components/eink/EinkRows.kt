@@ -19,13 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
+import tachiyomi.presentation.core.theme.TitleFontFamily
 import tachiyomi.presentation.core.theme.disabledContent
 
 /**
@@ -39,7 +39,7 @@ fun EinkGroupHeader(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = title,
-            fontFamily = FontFamily.Serif,
+            fontFamily = TitleFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
             modifier = Modifier.padding(top = 10.dp, bottom = 5.dp),
