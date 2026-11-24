@@ -631,11 +631,8 @@ class ReaderActivity : BaseActivity() {
      */
     private fun setMenuVisibility(visible: Boolean) {
         viewModel.showMenus(visible)
-        if (visible) {
-            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
-        } else if (readerPreferences.fullscreen.get()) {
-            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
-        }
+        // The app is always full screen, and the menu shows its own status line
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
     }
 
     /**
