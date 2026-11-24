@@ -26,7 +26,19 @@ open class BaseActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         applyAppTheme(this)
         super.onCreate(savedInstanceState)
-        // The status bar is replaced by the title row's StatusIndicator
+        hideSystemBars()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Pulling down the notification shade brings the bars back for good, so hide them once it's closed
+        if (hasFocus) hideSystemBars()
+    }
+
+    /**
+     * The status bar is replaced by the title row's StatusIndicator.
+     */
+    protected fun hideSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())

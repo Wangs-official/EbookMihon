@@ -52,7 +52,10 @@ object DeviceUtil {
      * No public API reports an e-ink panel, so this matches the brands that only make e-readers.
      */
     val isEinkDevice: Boolean by lazy {
-        val brands = listOf("onyx", "boox", "boyue", "likebook", "bigme", "meebook", "pocketbook", "kobo", "tolino")
+        val brands = listOf(
+            "onyx", "boox", "boyue", "likebook", "bigme", "meebook", "pocketbook", "kobo", "tolino", "ireader",
+            "zhangyue", "hanvon", "dangdang",
+        )
         val ids = listOf(Build.MANUFACTURER, Build.BRAND).map { it.lowercase() }
         ids.any { id -> brands.any { id.contains(it) } }
     }
