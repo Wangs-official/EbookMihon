@@ -30,9 +30,10 @@ internal object SnapMotionScheme : MotionScheme {
 }
 
 /**
- * Caps fling velocity at zero, so a list stops where the finger lifts instead of gliding on. Scroll flings
- * ignore the animation duration scale, so this is the only way to stop them globally.
+ * Caps fling velocity at 1px/s, so a list stops where the finger lifts instead of gliding on. Scroll flings
+ * ignore the animation duration scale, so this is the only way to stop them globally. Zero would crash the
+ * velocity tracker, and flings at or below 1px/s are skipped.
  */
 internal class NoFlingViewConfiguration(private val base: ViewConfiguration) : ViewConfiguration by base {
-    override val maximumFlingVelocity: Float get() = 0f
+    override val maximumFlingVelocity: Float get() = 1f
 }
