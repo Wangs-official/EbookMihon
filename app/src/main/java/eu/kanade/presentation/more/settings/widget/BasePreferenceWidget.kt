@@ -1,11 +1,5 @@
 package eu.kanade.presentation.more.settings.widget
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.StartOffsetType
-import androidx.compose.animation.core.repeatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,9 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,14 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
 import kotlinx.coroutines.delay
+import tachiyomi.presentation.core.theme.disabledContent
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -45,52 +42,64 @@ internal fun BasePreferenceWidget(
     widget: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
 ) {
-    val contentAlpha = if (enabled) 1f else DisabledAlpha
+    val colors = MaterialTheme.colorScheme
     val highlighted = LocalPreferenceHighlighted.current
     val minHeight = LocalPreferenceMinHeight.current
-    Row(
-        modifier = modifier
-            .highlightBackground(highlighted)
-            .sizeIn(minHeight = minHeight)
-            .clickable(enabled = enabled && onClick != null, onClick = { onClick?.invoke() })
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .padding(start = PrefsHorizontalPadding, end = 8.dp)
-                    .alpha(contentAlpha),
-                content = { icon() },
-            )
-        }
+    CompositionLocalProvider(LocalContentColor provides if (enabled) colors.onSurface else colors.disabledContent) {
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = PrefsVerticalPadding)
-                .alpha(contentAlpha),
+            modifier = modifier
+                .highlightBackground(highlighted)
+                .clickable(enabled = enabled && onClick != null, onClick = { onClick?.invoke() })
+                .fillMaxWidth(),
         ) {
-            if (!title.isNullOrBlank()) {
-                Text(
-                    modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-                    text = title,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 2,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontSize = TitleFontSize,
-                )
+            Row(
+                modifier = Modifier
+                    .sizeIn(minHeight = minHeight)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) {
+                    Box(
+                        modifier = Modifier.padding(start = PrefsHorizontalPadding),
+                        content = { icon() },
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = PrefsVerticalPadding),
+                ) {
+                    if (!title.isNullOrBlank()) {
+                        Text(
+                            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
+                            text = title,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
+                            fontSize = TitleFontSize,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    subcomponent?.invoke(this)
+                }
+                if (widget != null) {
+                    Box(
+                        modifier = Modifier.padding(end = PrefsHorizontalPadding),
+                        content = { widget() },
+                    )
+                }
             }
-            subcomponent?.invoke(this)
-        }
-        if (widget != null) {
-            Box(
-                modifier = Modifier.padding(end = PrefsHorizontalPadding),
-                content = { widget() },
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
+                thickness = 1.dp,
+                color = colors.onSurface,
             )
         }
     }
 }
 
+/**
+ * Marks the row a settings search led to for a few seconds, with a flat fill as e-ink can't show a blink.
+ */
 @Composable
 internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {
     var highlightFlag by remember { mutableStateOf(false) }
@@ -101,32 +110,10 @@ internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {
             highlightFlag = false
         }
     }
-    val highlight by animateColorAsState(
-        targetValue = if (highlightFlag) {
-            MaterialTheme.colorScheme.surfaceTint.copy(alpha = .12f)
-        } else {
-            Color.Transparent
-        },
-        animationSpec = if (highlightFlag) {
-            repeatable(
-                iterations = 5,
-                animation = tween(durationMillis = 200),
-                repeatMode = RepeatMode.Reverse,
-                initialStartOffset = StartOffset(
-                    offsetMillis = 600,
-                    offsetType = StartOffsetType.Delay,
-                ),
-            )
-        } else {
-            tween(200)
-        },
-        label = "highlight",
-    )
-    return this.background(color = highlight)
+    return if (highlightFlag) this.background(MaterialTheme.colorScheme.secondaryContainer) else this
 }
 
 internal val TrailingWidgetBuffer = 16.dp
 internal val PrefsHorizontalPadding = 16.dp
-internal val PrefsVerticalPadding = 16.dp
-internal val TitleFontSize = 16.sp
-internal val DisabledAlpha = 0.38f
+internal val PrefsVerticalPadding = 12.dp
+internal val TitleFontSize = 15.sp
