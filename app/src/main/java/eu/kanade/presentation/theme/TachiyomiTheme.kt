@@ -1,16 +1,19 @@
 package eu.kanade.presentation.theme
 
 import android.content.Context
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalViewConfiguration
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
@@ -49,11 +52,18 @@ fun TachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
         isHighContrast = highContrast,
+        animationsEnabled = !animationsDisabled,
     ) {
-        CompositionLocalProvider(
-            LocalUiAnimationsEnabled provides !animationsDisabled,
-            content = content,
-        )
+        if (animationsDisabled) {
+            CompositionLocalProvider(
+                LocalUiAnimationsEnabled provides false,
+                LocalViewConfiguration provides NoFlingViewConfiguration(LocalViewConfiguration.current),
+                LocalOverscrollFactory provides null,
+                content = content,
+            )
+        } else {
+            content()
+        }
     }
 }
 
@@ -63,13 +73,14 @@ fun TachiyomiPreviewTheme(
     isAmoled: Boolean = false,
     isHighContrast: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseTachiyomiTheme(appTheme, isAmoled, isHighContrast, content)
+) = BaseTachiyomiTheme(appTheme, isAmoled, isHighContrast, animationsEnabled = true, content = content)
 
 @Composable
 private fun BaseTachiyomiTheme(
     appTheme: AppTheme,
     isAmoled: Boolean,
     isHighContrast: Boolean,
+    animationsEnabled: Boolean,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -88,6 +99,7 @@ private fun BaseTachiyomiTheme(
             }
         },
         typography = AppTypography,
+        motionScheme = if (animationsEnabled) MotionScheme.expressive() else SnapMotionScheme,
     ) {
         if (isHighContrast) {
             // Ripples leave ghosting on e-ink panels

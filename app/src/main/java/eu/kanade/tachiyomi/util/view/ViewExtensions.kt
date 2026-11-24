@@ -16,10 +16,12 @@ import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.core.view.inputmethod.EditorInfoCompat
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.theme.TachiyomiTheme
+import eu.kanade.presentation.theme.UiMotionDurationScale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -29,7 +31,12 @@ inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
     crossinline content: @Composable () -> Unit,
 ) {
-    setContent(parent) {
+    // A recomposer of our own carries the duration scale that turns animations off
+    val recomposer = parent ?: window.decorView.createLifecycleAwareWindowRecomposer(
+        coroutineContext = UiMotionDurationScale(appGraph.einkPreferences),
+        lifecycle = lifecycle,
+    )
+    setContent(recomposer) {
         TachiyomiTheme {
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,

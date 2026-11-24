@@ -9,6 +9,8 @@
     <style name="Base.Theme.Tachiyomi" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Disallow "Force dark theme" -->
         <item name="android:forceDarkAllowed" tools:targetApi="Q">false</item>
+        <!-- Screens open and close instantly, as e-ink panels can't show the slide -->
+        <item name="android:windowAnimationStyle">@null</item>
 
         <!-- Theme Colors -->
         <item name="colorPrimary">@color/tachiyomi_primary</item>
