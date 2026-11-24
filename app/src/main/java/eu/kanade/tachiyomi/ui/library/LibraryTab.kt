@@ -2,14 +2,18 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -23,9 +27,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
-import eu.kanade.presentation.library.components.LibraryContent
-import eu.kanade.presentation.library.components.LibraryToolbar
-import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
+import eu.kanade.presentation.library.components.EinkLibraryContent
+import eu.kanade.presentation.library.components.LibrarySelectionActions
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
@@ -34,6 +37,7 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
@@ -46,7 +50,6 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
@@ -80,68 +83,19 @@ fun LibraryTab() {
         started
     }
 
-    Scaffold(
-        topBar = { scrollBehavior ->
-            val title = state.getToolbarTitle(
-                defaultTitle = stringResource(MR.strings.label_library),
-                defaultCategoryTitle = stringResource(MR.strings.label_default),
-                page = state.coercedActiveCategoryIndex,
-            )
-            LibraryToolbar(
-                hasActiveFilters = state.hasActiveFilters,
-                selectedCount = state.selection.size,
-                title = title,
-                onClickUnselectAll = viewModel::clearSelection,
-                onClickSelectAll = viewModel::selectAll,
-                onClickInvertSelection = viewModel::invertSelection,
-                onClickFilter = viewModel::showSettingsDialog,
-                onClickRefresh = { scope.launch { onClickRefresh(state.activeCategory) } },
-                onClickGlobalUpdate = { scope.launch { onClickRefresh(null) } },
-                onClickOpenRandomManga = {
-                    scope.launch {
-                        val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
-                        if (randomItem != null) {
-                            navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
-                        } else {
-                            snackbarHostState.showSnackbar(
-                                context.stringResource(MR.strings.information_no_entries_found),
-                            )
-                        }
-                    }
-                },
-                searchQuery = state.searchQuery,
-                onSearchQueryChange = viewModel::search,
-                // For scroll overlay when no tab
-                scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
-            )
-        },
-        bottomBar = {
-            LibraryBottomActionMenu(
-                visible = state.selectionMode,
-                onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
-                onMarkAsReadClicked = { viewModel.markReadSelection(true) },
-                onMarkAsUnreadClicked = { viewModel.markReadSelection(false) },
-                onDownloadClicked = viewModel::performDownloadAction
-                    .takeIf { state.selectedManga.fastAll { !it.isLocal() } },
-                onDeleteClicked = viewModel::openDeleteMangaDialog,
-                onMigrateClicked = {
-                    val selection = state.selection
-                    viewModel.clearSelection()
-                    navigator.push(MigrationConfigRoute(selection))
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { contentPadding ->
+    val einkPreferences = remember { context.appGraph.einkPreferences }
+    val showCovers by remember { einkPreferences.showCoversChanges() }.collectAsState(einkPreferences.isShowCovers())
+    val pagedLists by remember { einkPreferences.pagedListsChanges() }.collectAsState(einkPreferences.isPagedLists())
+
+    Box(modifier = Modifier.fillMaxSize()) {
         when {
             state.isLoading -> {
-                LoadingScreen(Modifier.padding(contentPadding))
+                LoadingScreen()
             }
             state.searchQuery.isNullOrEmpty() && !state.hasActiveFilters && state.isLibraryEmpty -> {
                 val handler = LocalUriHandler.current
                 EmptyScreen(
                     stringRes = MR.strings.information_empty_library,
-                    modifier = Modifier.padding(contentPadding),
                     actions = listOf(
                         EmptyScreenAction(
                             stringRes = MR.strings.getting_started_guide,
@@ -152,19 +106,51 @@ fun LibraryTab() {
                 )
             }
             else -> {
-                LibraryContent(
+                val activeCategory = state.activeCategory
+                EinkLibraryContent(
                     categories = state.displayedCategories,
-                    searchQuery = state.searchQuery,
+                    currentCategoryIndex = state.coercedActiveCategoryIndex,
+                    onSelectCategory = viewModel::updateActiveCategoryIndex,
+                    getItemCount = { state.getItemCountForCategory(it) },
+                    items = activeCategory?.let { state.getItemsForCategory(it) }.orEmpty(),
+                    showCovers = showCovers,
+                    paged = pagedLists,
                     selection = state.selection,
-                    contentPadding = contentPadding,
-                    currentPage = state.coercedActiveCategoryIndex,
-                    hasActiveFilters = state.hasActiveFilters,
-                    showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
-                    onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
-                    onClickManga = { navigator.push(MangaRoute(it)) },
-                    onContinueReadingClicked = { it: LibraryManga ->
+                    searchQuery = state.searchQuery,
+                    onSearchQueryChange = viewModel::search,
+                    onGlobalSearchClicked = {
+                        navigator.push(GlobalSearchRoute(viewModel.state.value.searchQuery ?: ""))
+                    },
+                    onClickFilter = viewModel::showSettingsDialog,
+                    onClickRefresh = { scope.launch { onClickRefresh(activeCategory) } },
+                    onClickGlobalUpdate = { scope.launch { onClickRefresh(null) } },
+                    onClickOpenRandomManga = {
                         scope.launch {
-                            val chapter = viewModel.getNextUnreadChapter(it.manga)
+                            val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
+                            if (randomItem != null) {
+                                navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
+                            } else {
+                                snackbarHostState.showSnackbar(
+                                    context.stringResource(MR.strings.information_no_entries_found),
+                                )
+                            }
+                        }
+                    },
+                    onClickManga = { manga ->
+                        when {
+                            state.selection.isEmpty() -> navigator.push(MangaRoute(manga.manga.id))
+                            activeCategory != null -> viewModel.toggleSelection(activeCategory, manga)
+                        }
+                    },
+                    onLongClickManga = { manga ->
+                        if (activeCategory != null) {
+                            viewModel.toggleRangeSelection(activeCategory, manga)
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                    },
+                    onClickContinueReading = { manga: LibraryManga ->
+                        scope.launch {
+                            val chapter = viewModel.getNextUnreadChapter(manga.manga)
                             if (chapter != null) {
                                 context.startActivity(
                                     ReaderActivity.newIntent(context, chapter.mangaId, chapter.id),
@@ -175,22 +161,26 @@ fun LibraryTab() {
                         }
                         Unit
                     }.takeIf { state.showMangaContinueButton },
-                    onToggleSelection = viewModel::toggleSelection,
-                    onToggleRangeSelection = { category, manga ->
-                        viewModel.toggleRangeSelection(category, manga)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
-                    onRefresh = { onClickRefresh(state.activeCategory) },
-                    onGlobalSearchClicked = {
-                        navigator.push(GlobalSearchRoute(viewModel.state.value.searchQuery ?: ""))
-                    },
-                    getItemCountForCategory = { state.getItemCountForCategory(it) },
-                    getDisplayMode = { viewModel.getDisplayMode() },
-                    getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
-                    getItemsForCategory = { state.getItemsForCategory(it) },
+                    onClearSelection = viewModel::clearSelection,
+                    onSelectAll = viewModel::selectAll,
+                    onInvertSelection = viewModel::invertSelection,
+                    selectionActions = LibrarySelectionActions(
+                        onChangeCategory = viewModel::openChangeCategoryDialog,
+                        onMarkRead = { viewModel.markReadSelection(true) },
+                        onMarkUnread = { viewModel.markReadSelection(false) },
+                        onDownload = viewModel::performDownloadAction
+                            .takeIf { state.selectedManga.fastAll { !it.isLocal() } },
+                        onDelete = viewModel::openDeleteMangaDialog,
+                        onMigrate = {
+                            val selection = state.selection
+                            viewModel.clearSelection()
+                            navigator.push(MigrationConfigRoute(selection))
+                        },
+                    ),
                 )
             }
         }
+        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
     val onDismissRequest = viewModel::closeDialog

@@ -990,4 +990,10 @@
     <string name="pref_category_status">状态显示</string>
     <string name="pref_show_battery_percentage">显示电量百分比</string>
     <string name="pref_show_battery_percentage_summary">开启后百分比显示在电池图标内</string>
+    <string name="action_search_library">在书架中搜索</string>
+    <string name="selection_count">已选 %d 项</string>
+    <string name="action_remove_from_library">移出书架</string>
+    <string name="library_no_chapters">暂无章节</string>
+    <string name="library_all_read">已读完</string>
+    <string name="library_read_progress">已读 %1$d / %2$d 话</string>
 </resources>

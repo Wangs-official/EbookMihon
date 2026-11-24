@@ -54,6 +54,14 @@ class EinkPreferences(
 
     fun flashOnPageTurnChanges(): Flow<Boolean> = lockedChanges(flashOnPageTurn)
 
+    fun isPagedLists(): Boolean = locked(pagedLists)
+
+    fun pagedListsChanges(): Flow<Boolean> = lockedChanges(pagedLists)
+
+    fun isShowCovers(): Boolean = locked(showCovers)
+
+    fun showCoversChanges(): Flow<Boolean> = lockedChanges(showCovers)
+
     private fun locked(option: Preference<Boolean>): Boolean = einkMode.get() || option.get()
 
     private fun lockedChanges(option: Preference<Boolean>): Flow<Boolean> =

@@ -1123,4 +1123,10 @@
     <string name="pref_category_status">Status</string>
     <string name="pref_show_battery_percentage">Show battery percentage</string>
     <string name="pref_show_battery_percentage_summary">Shows the percentage inside the battery icon</string>
+    <string name="action_search_library">Search library</string>
+    <string name="selection_count">%d selected</string>
+    <string name="action_remove_from_library">Remove</string>
+    <string name="library_no_chapters">No chapters</string>
+    <string name="library_all_read">All read</string>
+    <string name="library_read_progress">Read %1$d of %2$d</string>
 </resources>
