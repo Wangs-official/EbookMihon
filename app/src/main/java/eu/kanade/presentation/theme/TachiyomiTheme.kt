@@ -7,6 +7,8 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
@@ -39,13 +41,17 @@ fun TachiyomiTheme(
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val einkPreferences = remember { context.appGraph.einkPreferences }
+    val highContrast by remember { einkPreferences.highContrastChanges() }
+        .collectAsState(einkPreferences.isHighContrast())
+    val animationsDisabled by remember { einkPreferences.uiAnimationsDisabledChanges() }
+        .collectAsState(einkPreferences.isUiAnimationsDisabled())
     BaseTachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
-        isHighContrast = einkPreferences.isHighContrast(),
+        isHighContrast = highContrast,
     ) {
         CompositionLocalProvider(
-            LocalUiAnimationsEnabled provides !einkPreferences.isUiAnimationsDisabled(),
+            LocalUiAnimationsEnabled provides !animationsDisabled,
             content = content,
         )
     }

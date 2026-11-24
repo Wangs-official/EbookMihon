@@ -46,11 +46,13 @@ class DisplayRefreshHost(readerPreferences: ReaderPreferences) {
 fun DisplayRefreshHost(
     hostState: DisplayRefreshHost,
     modifier: Modifier = Modifier,
+    intervalOverride: Int? = null,
 ) {
     val currentDisplayRefresh = hostState.currentDisplayRefresh
     val refreshDuration by hostState.flashMillis.collectAsState()
     val flashMode by hostState.flashMode.collectAsState()
-    val flashInterval by hostState.flashIntervalPref.collectAsState()
+    val flashIntervalPref by hostState.flashIntervalPref.collectAsState()
+    val flashInterval = intervalOverride ?: flashIntervalPref
 
     var currentColor by remember { mutableStateOf<Color?>(null) }
 

@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -74,6 +75,7 @@ import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorat
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
+import eu.kanade.domain.ui.EinkPreferences
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
@@ -142,6 +144,8 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.LocalPageKeyDispatcher
+import tachiyomi.presentation.core.components.eink.PageKeyDispatcher
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -173,6 +177,10 @@ class MainActivity : BaseActivity() {
     @Inject private lateinit var getIncognitoState: GetIncognitoState
 
     @Inject private lateinit var extensionManager: ExtensionManager
+
+    @Inject private lateinit var einkPreferences: EinkPreferences
+
+    private val pageKeyDispatcher = PageKeyDispatcher()
 
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
@@ -264,6 +272,7 @@ class MainActivity : BaseActivity() {
             CompositionLocalProvider(
                 LocalNavigator provides navigator,
                 LocalAssistContentManager provides assistContentManager,
+                LocalPageKeyDispatcher provides pageKeyDispatcher,
             ) {
                 LaunchedEffect(navigator) {
                     this@MainActivity.navigator = navigator
@@ -374,6 +383,20 @@ class MainActivity : BaseActivity() {
         if (isLaunch && libraryPreferences.autoClearChapterCache.get()) {
             lifecycleScope.launch { chapterCache.clear() }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val forward = when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_DOWN -> true
+            KeyEvent.KEYCODE_VOLUME_UP -> false
+            else -> null
+        }
+        if (forward != null && einkPreferences.isVolumeKeyPaging()) {
+            // Consume the key release too, or it would still change the volume
+            if (event.action == KeyEvent.ACTION_UP) return true
+            if (pageKeyDispatcher.dispatch(forward)) return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {

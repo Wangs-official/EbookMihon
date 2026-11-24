@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.domain.ui.EinkPreferences
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.viewer.LongStripSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.NavigationSettings
@@ -40,6 +41,7 @@ class ReaderSettingsViewModel(
     private val readerViewModel: ReaderViewModel,
     val preferences: ReaderPreferences,
     private val basePreferences: BasePreferences,
+    private val einkPreferences: EinkPreferences,
 ) : ViewModel() {
 
     val mangaFlow = readerViewModel.state
@@ -80,6 +82,9 @@ class ReaderSettingsViewModel(
         preferences.readWithVolumeKeysInverted,
         preferences.alwaysShowChapterTransition,
         preferences.showNavigationOverlayOnStart,
+        einkPreferences.einkMode,
+        einkPreferences.disablePageTransitions,
+        einkPreferences.volumeKeyPaging,
     ) {
         GeneralSettings(
             theme = ReaderPreferences.ReaderTheme.fromValue(readerTheme.get()),
@@ -89,9 +94,9 @@ class ReaderSettingsViewModel(
             fullscreen = fullscreen.get(),
             drawUnderCutout = drawUnderCutout.get(),
             longTapEnabled = readWithLongTap.get(),
-            usePageTransitions = pageTransitions.get(),
+            usePageTransitions = pageTransitions.get() && !einkPreferences.isPageTransitionsDisabled(),
             doubleTapAnimDuration = doubleTapAnimSpeed.get(),
-            volumeKeysEnabled = readWithVolumeKeys.get(),
+            volumeKeysEnabled = readWithVolumeKeys.get() || einkPreferences.isVolumeKeyPaging(),
             volumeKeysInverted = readWithVolumeKeysInverted.get(),
             alwaysShowChapterTransition = alwaysShowChapterTransition.get(),
             navigationOverlayOnStart = showNavigationOverlayOnStart.get(),

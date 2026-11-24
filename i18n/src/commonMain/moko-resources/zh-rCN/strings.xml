@@ -968,4 +968,23 @@
     <string name="pager_position">第 %1$s / %2$d 页</string>
     <string name="pager_jump">跳转到页码</string>
     <string name="pager_jump_range">页码（1–%d）</string>
+    <string name="eink_mode">墨水屏模式</string>
+    <string name="eink_mode_summary">检测到墨水屏设备时自动开启并应用推荐设置，关闭总开关后可逐项调整</string>
+    <string name="eink_group_motion">动效</string>
+    <string name="eink_group_display">显示</string>
+    <string name="eink_group_refresh">刷新与按键</string>
+    <string name="eink_disable_ui_animations">关闭界面动画</string>
+    <string name="eink_disable_ui_animations_summary">页面切换、弹层与 Tab 切换即时显示</string>
+    <string name="eink_disable_page_transitions">关闭翻页动画</string>
+    <string name="eink_disable_page_transitions_summary">翻页时立即切换页面</string>
+    <string name="eink_paged_lists">列表分页显示</string>
+    <string name="eink_paged_lists_summary">书架、章节、历史用翻页按钮代替滑动</string>
+    <string name="eink_high_contrast">高对比度</string>
+    <string name="eink_high_contrast_summary">纯黑白，去掉灰底、阴影和水波纹</string>
+    <string name="eink_show_covers">显示封面</string>
+    <string name="eink_show_covers_summary">关闭后以纯文字列表显示，单页可容纳更多条目</string>
+    <string name="eink_flash">翻页闪屏去残影</string>
+    <string name="eink_flash_summary">每 5 页执行一次全屏刷新</string>
+    <string name="eink_volume_keys">音量键翻页</string>
+    <string name="eink_volume_keys_summary">适用于列表与阅读器</string>
 </resources>

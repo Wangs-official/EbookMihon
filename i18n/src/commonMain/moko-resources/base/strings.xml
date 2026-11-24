@@ -1101,4 +1101,23 @@
     <string name="pager_position">Page %1$s of %2$d</string>
     <string name="pager_jump">Go to page</string>
     <string name="pager_jump_range">Page (1–%d)</string>
+    <string name="eink_mode">E-ink mode</string>
+    <string name="eink_mode_summary">Turns on by itself on e-ink devices and applies the recommended options, turn it off to change them one by one</string>
+    <string name="eink_group_motion">Motion</string>
+    <string name="eink_group_display">Display</string>
+    <string name="eink_group_refresh">Refresh and keys</string>
+    <string name="eink_disable_ui_animations">Turn off UI animations</string>
+    <string name="eink_disable_ui_animations_summary">Screens, overlays and tabs switch instantly</string>
+    <string name="eink_disable_page_transitions">Turn off page transitions</string>
+    <string name="eink_disable_page_transitions_summary">Pages switch instantly when turned</string>
+    <string name="eink_paged_lists">Paged lists</string>
+    <string name="eink_paged_lists_summary">Library, chapters and history use page buttons instead of scrolling</string>
+    <string name="eink_high_contrast">High contrast</string>
+    <string name="eink_high_contrast_summary">Pure black and white, without grey backgrounds, shadows or ripples</string>
+    <string name="eink_show_covers">Show covers</string>
+    <string name="eink_show_covers_summary">When off, lists show text only and fit more entries on a page</string>
+    <string name="eink_flash">Flash to clear ghosting</string>
+    <string name="eink_flash_summary">Refreshes the whole screen every 5 pages</string>
+    <string name="eink_volume_keys">Turn pages with volume keys</string>
+    <string name="eink_volume_keys_summary">Works in lists and the reader</string>
 </resources>

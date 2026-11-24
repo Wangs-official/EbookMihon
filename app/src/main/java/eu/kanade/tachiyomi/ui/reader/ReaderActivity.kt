@@ -65,6 +65,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.ui.EinkPreferences
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
@@ -139,9 +140,13 @@ class ReaderActivity : BaseActivity() {
 
     @Inject private lateinit var preferences: BasePreferences
 
+    @Inject private lateinit var einkPreferences: EinkPreferences
+
     val viewModel by viewModels<ReaderViewModel> { graph.viewModelFactory }
     val settingsViewModel by viewModels<ReaderSettingsViewModel> {
-        viewModelFactory { initializer { ReaderSettingsViewModel(viewModel, readerPreferences, preferences) } }
+        viewModelFactory {
+            initializer { ReaderSettingsViewModel(viewModel, readerPreferences, preferences, einkPreferences) }
+        }
     }
     private var assistUrl: String? = null
 
@@ -193,6 +198,8 @@ class ReaderActivity : BaseActivity() {
             val general by settingsViewModel.general.collectAsState()
             val showPageNumber by readerPreferences.showPageNumber.collectAsState()
             val flashOnPageChange by readerPreferences.flashOnPageChange.collectAsState()
+            val einkFlash by remember { einkPreferences.flashOnPageTurnChanges() }
+                .collectAsState(einkPreferences.isFlashOnPageTurn())
             val colorOverlayEnabled by readerPreferences.colorFilter.collectAsState()
             val colorOverlay by readerPreferences.colorFilterValue.collectAsState()
             val colorOverlayMode by readerPreferences.colorFilterMode.collectAsState()
@@ -256,6 +263,11 @@ class ReaderActivity : BaseActivity() {
 
                 if (flashOnPageChange) {
                     DisplayRefreshHost(hostState = displayRefreshHost)
+                } else if (einkFlash) {
+                    DisplayRefreshHost(
+                        hostState = displayRefreshHost,
+                        intervalOverride = EinkPreferences.FLASH_PAGE_INTERVAL,
+                    )
                 }
 
                 ReaderNavigationOverlay(state = navigationOverlayState)
