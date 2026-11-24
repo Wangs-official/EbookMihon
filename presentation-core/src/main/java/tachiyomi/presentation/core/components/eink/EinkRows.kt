@@ -132,12 +132,14 @@ fun EinkNavRow(
     value: String? = null,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    minHeight: Dp = 58.dp,
 ) {
     EinkRow(
         title = title,
         subtitle = subtitle,
         icon = icon,
         enabled = enabled,
+        minHeight = minHeight,
         modifier = modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
         value?.let {
