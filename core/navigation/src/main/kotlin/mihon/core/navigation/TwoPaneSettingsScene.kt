@@ -24,6 +24,8 @@ import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.presentation.core.components.TwoPanelBox
+import tachiyomi.presentation.core.theme.LocalUiAnimationsEnabled
+import tachiyomi.presentation.core.theme.NoContentTransform
 
 val LocalBackButtonVisibility = compositionLocalOf { true }
 
@@ -45,14 +47,19 @@ data class TwoPaneSettingsScene<T : Any>(
             endContent = {
                 CompositionLocalProvider(LocalBackButtonVisibility provides false) {
                     val slideDistance = rememberSlideDistance()
+                    val animated = LocalUiAnimationsEnabled.current
                     AnimatedContent(
                         targetState = secondEntry to detailDepth,
                         contentKey = { (entry) -> entry.contentKey },
                         transitionSpec = {
-                            materialSharedAxisX(
-                                forward = targetState.second >= initialState.second,
-                                slideDistance = slideDistance,
-                            )
+                            if (animated) {
+                                materialSharedAxisX(
+                                    forward = targetState.second >= initialState.second,
+                                    slideDistance = slideDistance,
+                                )
+                            } else {
+                                NoContentTransform
+                            }
                         },
                     ) { (entry) ->
                         entry.Content()

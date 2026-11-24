@@ -28,6 +28,7 @@ import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.theme.LocalUiAnimationsEnabled
 
 @Composable
 fun TachiyomiTheme(
@@ -42,8 +43,12 @@ fun TachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
         isHighContrast = einkPreferences.isHighContrast(),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalUiAnimationsEnabled provides !einkPreferences.isUiAnimationsDisabled(),
+            content = content,
+        )
+    }
 }
 
 @Composable

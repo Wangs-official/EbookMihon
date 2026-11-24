@@ -22,6 +22,8 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import tachiyomi.presentation.core.theme.LocalUiAnimationsEnabled
+import tachiyomi.presentation.core.theme.NoContentTransform
 
 val LocalNavigator = compositionLocalOf<Navigator> {
     error("LocalNavigator not initialized!")
@@ -121,14 +123,15 @@ fun NavigatorDisplay(
         entries = navEntries,
         entryDecorators = entryDecorators + rememberLeavingEntryInputNavEntryDecorator(),
     )
+    val animated = LocalUiAnimationsEnabled.current
     NavDisplay(
         entries = entries,
         modifier = modifier,
         onBack = { navigator.pop() },
         sceneStrategies = sceneStrategies,
-        sizeTransform = sizeTransform,
-        transitionSpec = transitionSpec,
-        popTransitionSpec = popTransitionSpec,
-        predictivePopTransitionSpec = predictivePopTransitionSpec,
+        sizeTransform = sizeTransform.takeIf { animated },
+        transitionSpec = if (animated) transitionSpec else ({ NoContentTransform }),
+        popTransitionSpec = if (animated) popTransitionSpec else ({ NoContentTransform }),
+        predictivePopTransitionSpec = if (animated) predictivePopTransitionSpec else ({ NoContentTransform }),
     )
 }

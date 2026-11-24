@@ -19,7 +19,11 @@ class EinkPreferences(
 
     val einkMode: Preference<Boolean> = preferenceStore.getBoolean("eink_mode", DeviceUtil.isEinkDevice)
 
+    val disableUiAnimations: Preference<Boolean> = preferenceStore.getBoolean("eink_disable_ui_animations", true)
+
     val highContrast: Preference<Boolean> = preferenceStore.getBoolean("eink_high_contrast", true)
+
+    fun isUiAnimationsDisabled(): Boolean = einkMode.get() || disableUiAnimations.get()
 
     fun isHighContrast(): Boolean = einkMode.get() || highContrast.get()
 }
