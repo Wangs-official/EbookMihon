@@ -963,4 +963,9 @@
     <string name="status_indicator_description">%1$s，%2$s，电量 %3$d%%</string>
     <string name="status_wifi_connected">WLAN 已连接</string>
     <string name="status_wifi_disconnected">WLAN 未连接</string>
+    <string name="pager_previous">上一页</string>
+    <string name="pager_next">下一页</string>
+    <string name="pager_position">第 %1$s / %2$d 页</string>
+    <string name="pager_jump">跳转到页码</string>
+    <string name="pager_jump_range">页码（1–%d）</string>
 </resources>
