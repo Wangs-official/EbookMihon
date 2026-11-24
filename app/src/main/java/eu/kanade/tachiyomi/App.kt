@@ -249,7 +249,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                     .build(),
             )
 
-            crossfade((300 * this@App.animatorDurationScale).toInt())
+            // Covers appear at once while UI animations are off, as a fade redraws e-ink many times
+            val crossfadeMillis = (300 * this@App.animatorDurationScale).toInt()
+            crossfade(if (graph.einkPreferences.isUiAnimationsDisabled()) 0 else crossfadeMillis)
             allowRgb565(DeviceUtil.isLowRamDevice(this@App))
             if (networkPreferences.verboseLogging.get()) logger(DebugLogger())
 
