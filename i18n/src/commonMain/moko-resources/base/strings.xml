@@ -1129,4 +1129,7 @@
     <string name="library_no_chapters">No chapters</string>
     <string name="library_all_read">All read</string>
     <string name="library_read_progress">Read %1$d of %2$d</string>
+    <string name="pref_status_position">Status position</string>
+    <string name="pref_status_position_start">Before the buttons</string>
+    <string name="pref_status_position_end">After the buttons</string>
 </resources>

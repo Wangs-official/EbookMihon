@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,9 +89,7 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
     ) {
         Text(
             text = timeText,
-            style = MaterialTheme.typography.bodyLarge,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
+            style = centeredTextStyle(16.sp).copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium),
             maxLines = 1,
         )
         Canvas(Modifier.size(width = 23.dp, height = 17.dp)) { drawWifi(color, wifi) }

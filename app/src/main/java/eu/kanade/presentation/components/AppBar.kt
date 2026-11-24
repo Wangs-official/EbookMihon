@@ -1,11 +1,18 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -59,6 +66,9 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
+import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.EinkMenuItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
@@ -114,6 +124,9 @@ fun AppBar(
     )
 }
 
+/**
+ * [scrollBehavior] is accepted for the screens that pass one but unused, as a collapsing bar animates.
+ */
 @Composable
 fun AppBar(
     // Title
@@ -130,41 +143,24 @@ fun AppBar(
     isActionMode: Boolean = false,
     onCancelActionMode: () -> Unit = {},
 
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    Column(
-        modifier = modifier,
-    ) {
-        TopAppBar(
-            navigationIcon = {
-                if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_cancel),
-                        )
-                    }
-                } else {
-                    navigateUp?.let {
-                        IconButton(onClick = it) {
-                            UpIcon(navigationIcon = navigationIcon)
-                        }
-                    }
-                }
-            },
-            title = titleContent,
-            actions = {
-                StatusIndicator(Modifier.padding(end = 14.dp))
-                actions()
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
+    EinkTitleRow(
+        title = titleContent,
+        navigateUp = if (isActionMode) onCancelActionMode else navigateUp,
+        navigationIcon = if (isActionMode) MaterialSymbols.Rounded.Close else navigationIcon,
+        navigationDescription = if (isActionMode) stringResource(MR.strings.action_cancel) else null,
+        actions = actions,
+        modifier = modifier
+            .background(backgroundColor ?: MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+            .padding(
+                start = 32.dp,
+                end = 32.dp,
+                top = if (navigateUp == null && !isActionMode) 24.dp else 20.dp,
+                bottom = 12.dp,
             ),
-            scrollBehavior = scrollBehavior,
-        )
-    }
+    )
 }
 
 @Composable
@@ -185,11 +181,9 @@ fun AppBarTitle(
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.basicMarquee(
-                    repeatDelayMillis = 2_000,
-                ),
             )
         }
     }
@@ -202,63 +196,35 @@ fun AppBarActions(
     var showMenu by remember { mutableStateOf(false) }
 
     actions.filterIsInstance<AppBar.Action>().map {
-        TooltipBox(
-            positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = {
-                PlainTooltip {
-                    Text(it.title)
-                }
-            },
-            state = rememberTooltipState(),
-            focusable = false,
-        ) {
-            IconButton(
-                onClick = it.onClick,
-                enabled = it.enabled,
-            ) {
-                Icon(
-                    imageVector = it.icon,
-                    tint = it.iconTint ?: LocalContentColor.current,
-                    contentDescription = it.title,
-                )
-            }
-        }
+        EinkIconButton(
+            icon = it.icon,
+            contentDescription = it.title,
+            onClick = it.onClick,
+            enabled = it.enabled,
+        )
     }
 
     val overflowActions = actions.filterIsInstance<AppBar.OverflowAction>()
     if (overflowActions.isNotEmpty()) {
-        TooltipBox(
-            positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = {
-                PlainTooltip {
-                    Text(stringResource(MR.strings.action_menu_overflow_description))
-                }
-            },
-            state = rememberTooltipState(),
-            focusable = false,
-        ) {
-            IconButton(
+        Box {
+            EinkIconButton(
+                icon = MaterialSymbols.Rounded.MoreVert,
+                contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                 onClick = { showMenu = !showMenu },
+            )
+            EinkDropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false },
             ) {
-                Icon(
-                    MaterialSymbols.Rounded.MoreVert,
-                    contentDescription = stringResource(MR.strings.action_menu_overflow_description),
-                )
-            }
-        }
-
-        DropdownMenu(
-            expanded = showMenu,
-            onDismissRequest = { showMenu = false },
-        ) {
-            overflowActions.map {
-                DropdownMenuItem(
-                    onClick = {
-                        it.onClick()
-                        showMenu = false
-                    },
-                    text = { Text(it.title, fontWeight = FontWeight.Normal) },
-                )
+                overflowActions.map {
+                    EinkMenuItem(
+                        text = it.title,
+                        onClick = {
+                            it.onClick()
+                            showMenu = false
+                        },
+                    )
+                }
             }
         }
     }
@@ -346,7 +312,7 @@ fun SearchToolbar(
                     interactionSource = interactionSource,
                     placeholder = {
                         Text(
-                            modifier = Modifier.secondaryItemAlpha(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -368,49 +334,21 @@ fun SearchToolbar(
                 if (!searchEnabled) {
                     // Don't show search action
                 } else if (searchQuery == null) {
-                    TooltipBox(
-                        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(stringResource(MR.strings.action_search))
-                            }
-                        },
-                        state = rememberTooltipState(),
-                        focusable = false,
-                    ) {
-                        IconButton(
-                            onClick = onClick,
-                        ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Search,
-                                contentDescription = stringResource(MR.strings.action_search),
-                            )
-                        }
-                    }
+                    EinkIconButton(
+                        icon = MaterialSymbols.Rounded.Search,
+                        contentDescription = stringResource(MR.strings.action_search),
+                        onClick = onClick,
+                    )
                 } else if (searchQuery.isNotEmpty()) {
-                    TooltipBox(
-                        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(stringResource(MR.strings.action_reset))
-                            }
+                    EinkIconButton(
+                        icon = MaterialSymbols.Rounded.Close,
+                        contentDescription = stringResource(MR.strings.action_reset),
+                        onClick = {
+                            searchFieldState.clearText()
+                            onClick()
+                            focusRequester.requestFocus()
                         },
-                        state = rememberTooltipState(),
-                        focusable = false,
-                    ) {
-                        IconButton(
-                            onClick = {
-                                searchFieldState.clearText()
-                                onClick()
-                                focusRequester.requestFocus()
-                            },
-                        ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Close,
-                                contentDescription = stringResource(MR.strings.action_reset),
-                            )
-                        }
-                    }
+                    )
                 }
             }
 

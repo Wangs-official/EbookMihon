@@ -49,6 +49,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.pref_category_status),
                 preferenceItems = listOf(
+                    Preference.PreferenceItem.ListPreference(
+                        preference = uiPreferences.statusIndicatorAtEnd,
+                        entries = mapOf(
+                            false to stringResource(MR.strings.pref_status_position_start),
+                            true to stringResource(MR.strings.pref_status_position_end),
+                        ),
+                        title = stringResource(MR.strings.pref_status_position),
+                    ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = uiPreferences.showBatteryPercentage,
                         title = stringResource(MR.strings.pref_show_battery_percentage),

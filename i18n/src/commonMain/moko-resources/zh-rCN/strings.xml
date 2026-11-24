@@ -996,4 +996,7 @@
     <string name="library_no_chapters">暂无章节</string>
     <string name="library_all_read">已读完</string>
     <string name="library_read_progress">已读 %1$d / %2$d 话</string>
+    <string name="pref_status_position">状态栏位置</string>
+    <string name="pref_status_position_start">按钮左侧</string>
+    <string name="pref_status_position_end">按钮右侧</string>
 </resources>

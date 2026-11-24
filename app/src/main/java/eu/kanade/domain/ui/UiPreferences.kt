@@ -51,6 +51,9 @@ class UiPreferences(
 
     val showBatteryPercentage: Preference<Boolean> = preferenceStore.getBoolean("show_battery_percentage", false)
 
+    /** Whether the time, Wi-Fi and battery sit after the title row's buttons instead of before them. */
+    val statusIndicatorAtEnd: Preference<Boolean> = preferenceStore.getBoolean("status_indicator_at_end", false)
+
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
