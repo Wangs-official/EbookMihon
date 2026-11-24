@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.core.app.ActivityCompat
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.StatusIndicatorStyle
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
@@ -49,6 +50,11 @@ data object SettingsAppearanceScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.pref_category_status),
                 preferenceItems = listOf(
+                    Preference.PreferenceItem.ListPreference(
+                        preference = uiPreferences.statusIndicatorStyle,
+                        entries = StatusIndicatorStyle.entries.associateWith { stringResource(it.titleRes) },
+                        title = stringResource(MR.strings.pref_status_style),
+                    ),
                     Preference.PreferenceItem.ListPreference(
                         preference = uiPreferences.statusIndicatorAtEnd,
                         entries = mapOf(

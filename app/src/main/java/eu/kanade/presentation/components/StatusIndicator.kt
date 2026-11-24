@@ -11,7 +11,10 @@ import android.os.BatteryManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
@@ -40,17 +43,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.StatusIndicatorStyle
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /**
@@ -62,17 +68,11 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun StatusIndicator(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val locale = LocalLocale.current
     val time = rememberMinuteTime()
     val wifi = rememberWifiConnected()
     val battery = rememberBatteryPercent()
 
-    val is24HourSystem = rememberIs24HourSystem()
-    val timeFormat by remember { context.appGraph.uiPreferences.timeFormat }.collectAsState()
-    val formatter = remember(timeFormat, locale, is24HourSystem) {
-        UiPreferences.timeFormat(timeFormat, locale.platformLocale, is24HourSystem)
-    }
-    val timeText = time.format(formatter)
+    val timeText = time.format(TimeFormatter)
     val showPercentage by remember { context.appGraph.uiPreferences.showBatteryPercentage }.collectAsState()
 
     val description = stringResource(
@@ -81,32 +81,96 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
         stringResource(if (wifi) MR.strings.status_wifi_connected else MR.strings.status_wifi_disconnected),
         battery,
     )
+    val style by remember { context.appGraph.uiPreferences.statusIndicatorStyle }.collectAsState()
+    val semantics = modifier.clearAndSetSemantics { contentDescription = description }
+    when (style) {
+        StatusIndicatorStyle.SINGLE_ROW -> Row(
+            modifier = semantics,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TimeText(timeText, 16.sp)
+            WifiGlyph(wifi)
+            BatteryGlyph(battery, showPercentage)
+        }
+        StatusIndicatorStyle.TWO_ROWS -> Column(
+            modifier = semantics.height(44.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            TimeText(timeText, 20.sp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WifiGlyph(wifi, scale = 0.75f)
+                BatteryGlyph(battery, showPercentage, scale = 0.75f)
+            }
+        }
+        StatusIndicatorStyle.RING -> {
+            val color = LocalContentColor.current
+            Box(
+                modifier = semantics.size(44.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                // The ring fills clockwise from the top with the battery level
+                Canvas(Modifier.fillMaxSize()) {
+                    val ring = 3.dp.toPx()
+                    val inset = ring / 2
+                    drawCircle(color, radius = size.minDimension / 2 - inset, style = Stroke(1.dp.toPx()))
+                    drawArc(
+                        color = color,
+                        startAngle = -90f,
+                        sweepAngle = 360f * battery.coerceIn(0, 100) / 100f,
+                        useCenter = false,
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - ring, size.height - ring),
+                        style = Stroke(ring),
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    TimeText(timeText, 11.sp, FontWeight.Bold)
+                    WifiGlyph(wifi, scale = 0.45f)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeText(text: String, size: TextUnit, weight: FontWeight = FontWeight.Medium) {
+    Text(
+        text = text,
+        style = centeredTextStyle(size).copy(fontFamily = FontFamily.SansSerif, fontWeight = weight),
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun WifiGlyph(connected: Boolean, scale: Float = 1f) {
     val color = LocalContentColor.current
-    Row(
-        modifier = modifier.clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = timeText,
-            style = centeredTextStyle(16.sp).copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium),
-            maxLines = 1,
-        )
-        Canvas(Modifier.size(width = 23.dp, height = 17.dp)) { drawWifi(color, wifi) }
-        Box(contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(width = 28.dp, height = 16.dp)) {
-                drawBattery(color, battery, filled = !showPercentage)
-            }
-            if (showPercentage) {
-                Text(
-                    text = battery.toString(),
-                    fontSize = 9.sp,
-                    lineHeight = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    // Centred in the body, left of the terminal
-                    modifier = Modifier.padding(end = 3.dp),
-                )
-            }
+    Canvas(Modifier.size(width = 23.dp * scale, height = 17.dp * scale)) { drawWifi(color, connected) }
+}
+
+@Composable
+private fun BatteryGlyph(percent: Int, showPercentage: Boolean, scale: Float = 1f) {
+    val color = LocalContentColor.current
+    Box(contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(width = 28.dp * scale, height = 16.dp * scale)) {
+            drawBattery(color, percent, filled = !showPercentage)
+        }
+        if (showPercentage) {
+            Text(
+                text = percent.toString(),
+                fontSize = 9.sp * scale,
+                lineHeight = 9.sp * scale,
+                fontWeight = FontWeight.Bold,
+                // Centred in the body, left of the terminal
+                modifier = Modifier.padding(end = 3.dp * scale),
+            )
         }
     }
 }
@@ -223,3 +287,6 @@ private fun DrawScope.drawBattery(color: Color, percent: Int, filled: Boolean) {
         )
     }
 }
+
+// Always 24-hour, like e-reader status bars, and short enough not to shift the title
+private val TimeFormatter = DateTimeFormatter.ofPattern("HH:mm")

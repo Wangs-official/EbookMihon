@@ -999,4 +999,8 @@
     <string name="pref_status_position">状态栏位置</string>
     <string name="pref_status_position_start">按钮左侧</string>
     <string name="pref_status_position_end">按钮右侧</string>
+    <string name="pref_status_style">状态栏样式</string>
+    <string name="pref_status_style_single">单排</string>
+    <string name="pref_status_style_two_rows">两排</string>
+    <string name="pref_status_style_ring">环形</string>
 </resources>

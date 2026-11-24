@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.StatusIndicatorStyle
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
@@ -52,7 +53,12 @@ class UiPreferences(
     val showBatteryPercentage: Preference<Boolean> = preferenceStore.getBoolean("show_battery_percentage", false)
 
     /** Whether the time, Wi-Fi and battery sit after the title row's buttons instead of before them. */
-    val statusIndicatorAtEnd: Preference<Boolean> = preferenceStore.getBoolean("status_indicator_at_end", false)
+    val statusIndicatorAtEnd: Preference<Boolean> = preferenceStore.getBoolean("status_indicator_at_end", true)
+
+    val statusIndicatorStyle: Preference<StatusIndicatorStyle> = preferenceStore.getEnum(
+        "status_indicator_style",
+        StatusIndicatorStyle.SINGLE_ROW,
+    )
 
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {

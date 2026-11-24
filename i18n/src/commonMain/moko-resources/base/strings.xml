@@ -1132,4 +1132,8 @@
     <string name="pref_status_position">Status position</string>
     <string name="pref_status_position_start">Before the buttons</string>
     <string name="pref_status_position_end">After the buttons</string>
+    <string name="pref_status_style">Status style</string>
+    <string name="pref_status_style_single">Single row</string>
+    <string name="pref_status_style_two_rows">Two rows</string>
+    <string name="pref_status_style_ring">Ring</string>
 </resources>
