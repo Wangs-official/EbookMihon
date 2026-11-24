@@ -1,7 +1,9 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,9 +22,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.launch
+import tachiyomi.presentation.core.components.eink.EinkChip
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
@@ -60,23 +64,25 @@ fun TabbedScreen(
                 end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
             ),
         ) {
-            PrimaryTabRow(
-                selectedTabIndex = state.currentPage,
-                modifier = Modifier.zIndex(1f),
+            Row(
+                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 tabs.forEachIndexed { index, tab ->
-                    Tab(
+                    val title = stringResource(tab.titleRes)
+                    EinkChip(
+                        text = tab.badgeNumber?.takeIf { it > 0 }?.let { "$title $it" } ?: title,
                         selected = state.currentPage == index,
-                        onClick = { scope.launch { state.animateScrollToPage(index) } },
-                        text = { TabText(text = stringResource(tab.titleRes), badgeCount = tab.badgeNumber) },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        onClick = { scope.launch { state.scrollToPage(index) } },
                     )
                 }
             }
 
+            // Tabs switch on the chips only, as swiping between them would slide the page
             HorizontalPager(
                 modifier = Modifier.fillMaxSize(),
                 state = state,
+                userScrollEnabled = false,
                 verticalAlignment = Alignment.Top,
             ) { page ->
                 tabs[page].content(
