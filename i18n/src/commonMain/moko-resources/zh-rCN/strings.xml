@@ -1003,4 +1003,7 @@
     <string name="pref_status_style_single">单排</string>
     <string name="pref_status_style_two_rows">两排</string>
     <string name="pref_status_style_ring">环形</string>
+    <string name="status_menu_battery">显示电量</string>
+    <string name="status_menu_wifi">显示 WLAN</string>
+    <string name="status_menu_exit">退出应用</string>
 </resources>

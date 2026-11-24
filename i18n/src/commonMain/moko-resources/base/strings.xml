@@ -1136,4 +1136,7 @@
     <string name="pref_status_style_single">Single row</string>
     <string name="pref_status_style_two_rows">Two rows</string>
     <string name="pref_status_style_ring">Ring</string>
+    <string name="status_menu_battery">Show battery</string>
+    <string name="status_menu_wifi">Show Wi-Fi</string>
+    <string name="status_menu_exit">Exit app</string>
 </resources>

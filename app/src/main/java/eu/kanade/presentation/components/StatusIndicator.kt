@@ -8,7 +8,9 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -53,6 +56,9 @@ import eu.kanade.domain.ui.model.StatusIndicatorStyle
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
+import tachiyomi.presentation.core.components.eink.EinkMenuDivider
+import tachiyomi.presentation.core.components.eink.EinkMenuItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.time.LocalTime
@@ -73,7 +79,11 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
     val battery = rememberBatteryPercent()
 
     val timeText = time.format(TimeFormatter)
-    val showPercentage by remember { context.appGraph.uiPreferences.showBatteryPercentage }.collectAsState()
+    val uiPreferences = remember { context.appGraph.uiPreferences }
+    val showPercentage by uiPreferences.showBatteryPercentage.collectAsState()
+    val showWifi by uiPreferences.statusShowWifi.collectAsState()
+    val showBattery by uiPreferences.statusShowBattery.collectAsState()
+    var menuExpanded by remember { mutableStateOf(false) }
 
     val description = stringResource(
         MR.strings.status_indicator_description,
@@ -81,8 +91,40 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
         stringResource(if (wifi) MR.strings.status_wifi_connected else MR.strings.status_wifi_disconnected),
         battery,
     )
-    val style by remember { context.appGraph.uiPreferences.statusIndicatorStyle }.collectAsState()
-    val semantics = modifier.clearAndSetSemantics { contentDescription = description }
+    val style by uiPreferences.statusIndicatorStyle.collectAsState()
+    val semantics = Modifier
+        .clickable(role = Role.Button) { menuExpanded = true }
+        .clearAndSetSemantics { contentDescription = description }
+    Box(modifier = modifier) {
+        StatusContent(
+            style = style,
+            timeText = timeText,
+            wifi = wifi.takeIf { showWifi },
+            battery = battery.takeIf { showBattery },
+            showPercentage = showPercentage,
+            modifier = semantics,
+        )
+        StatusMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            uiPreferences = uiPreferences,
+        )
+    }
+}
+
+/**
+ * [wifi] or [battery] is null when hidden.
+ */
+@Composable
+private fun StatusContent(
+    style: StatusIndicatorStyle,
+    timeText: String,
+    wifi: Boolean?,
+    battery: Int?,
+    showPercentage: Boolean,
+    modifier: Modifier,
+) {
+    val semantics = modifier
     when (style) {
         StatusIndicatorStyle.SINGLE_ROW -> Row(
             modifier = semantics,
@@ -90,8 +132,8 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TimeText(timeText, 16.sp)
-            WifiGlyph(wifi)
-            BatteryGlyph(battery, showPercentage)
+            wifi?.let { WifiGlyph(it) }
+            battery?.let { BatteryGlyph(it, showPercentage) }
         }
         StatusIndicatorStyle.TWO_ROWS -> Column(
             modifier = semantics.height(44.dp),
@@ -103,8 +145,8 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                WifiGlyph(wifi, scale = 0.75f)
-                BatteryGlyph(battery, showPercentage, scale = 0.75f)
+                wifi?.let { WifiGlyph(it, scale = 0.75f) }
+                battery?.let { BatteryGlyph(it, showPercentage, scale = 0.75f) }
             }
         }
         StatusIndicatorStyle.RING -> {
@@ -118,25 +160,65 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
                     val ring = 3.dp.toPx()
                     val inset = ring / 2
                     drawCircle(color, radius = size.minDimension / 2 - inset, style = Stroke(1.dp.toPx()))
-                    drawArc(
-                        color = color,
-                        startAngle = -90f,
-                        sweepAngle = 360f * battery.coerceIn(0, 100) / 100f,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.width - ring, size.height - ring),
-                        style = Stroke(ring),
-                    )
+                    if (battery != null) {
+                        drawArc(
+                            color = color,
+                            startAngle = -90f,
+                            sweepAngle = 360f * battery.coerceIn(0, 100) / 100f,
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = Size(size.width - ring, size.height - ring),
+                            style = Stroke(ring),
+                        )
+                    }
                 }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
                     TimeText(timeText, 11.sp, FontWeight.Bold)
-                    WifiGlyph(wifi, scale = 0.45f)
+                    wifi?.let { WifiGlyph(it, scale = 0.45f) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StatusMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    uiPreferences: UiPreferences,
+) {
+    val activity = LocalActivity.current
+    val showBattery by uiPreferences.statusShowBattery.collectAsState()
+    val showWifi by uiPreferences.statusShowWifi.collectAsState()
+    val showPercentage by uiPreferences.showBatteryPercentage.collectAsState()
+    EinkDropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
+        EinkMenuItem(
+            text = stringResource(MR.strings.status_menu_battery),
+            checked = showBattery,
+            onClick = { uiPreferences.statusShowBattery.set(!showBattery) },
+        )
+        EinkMenuItem(
+            text = stringResource(MR.strings.pref_show_battery_percentage),
+            checked = showPercentage,
+            enabled = showBattery,
+            onClick = { uiPreferences.showBatteryPercentage.set(!showPercentage) },
+        )
+        EinkMenuItem(
+            text = stringResource(MR.strings.status_menu_wifi),
+            checked = showWifi,
+            onClick = { uiPreferences.statusShowWifi.set(!showWifi) },
+        )
+        EinkMenuDivider()
+        EinkMenuItem(
+            text = stringResource(MR.strings.status_menu_exit),
+            onClick = {
+                onDismissRequest()
+                activity?.finishAffinity()
+            },
+        )
     }
 }
 

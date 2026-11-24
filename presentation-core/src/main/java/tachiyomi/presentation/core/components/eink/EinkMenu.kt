@@ -15,11 +15,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Check
 
 /**
  * A 220dp menu anchored to its trigger, outlined instead of shadowed.
@@ -56,13 +60,19 @@ fun EinkMenuItem(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    checked: Boolean? = null,
 ) {
     DropdownMenuItem(
         text = { Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.Medium) },
         onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .then(if (checked != null) Modifier.semantics { selected = checked } else Modifier),
         enabled = enabled,
         leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
+        trailingIcon = checked?.takeIf {
+            it
+        }?.let { { Icon(MaterialSymbols.Rounded.Check, contentDescription = null) } },
     )
 }
 
