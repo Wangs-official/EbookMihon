@@ -205,7 +205,7 @@ fun HomeScreen() {
                 tabNavigator = tabNavigator,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
             )
         }
     }
@@ -389,7 +389,7 @@ data class TabOptions(
     val icon: ImageVector,
 )
 
-private val BottomNavHeight = 80.dp
+private val BottomNavHeight = 92.dp
 
 private val spec = materialFadeThroughIn(
     initialScale = 1f,
