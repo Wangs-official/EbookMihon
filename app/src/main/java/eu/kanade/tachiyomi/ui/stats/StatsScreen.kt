@@ -13,10 +13,13 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 
+/**
+ * Pass a null [navigateUp] when shown as a tab.
+ */
 @Composable
-fun StatsScreen() {
-    val navigator = LocalNavigator.current
-
+fun StatsScreen(
+    navigateUp: (() -> Unit)? = LocalNavigator.current::pop,
+) {
     val viewModel = metroViewModel<StatsViewModel>()
     val state by viewModel.state.collectAsState()
 
@@ -24,7 +27,7 @@ fun StatsScreen() {
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.label_stats),
-                navigateUp = navigator::pop,
+                navigateUp = navigateUp,
                 scrollBehavior = scrollBehavior,
             )
         },
