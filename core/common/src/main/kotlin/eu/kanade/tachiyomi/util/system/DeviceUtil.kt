@@ -48,6 +48,15 @@ object DeviceUtil {
         Build.MANUFACTURER.equals("samsung", ignoreCase = true)
     }
 
+    /**
+     * No public API reports an e-ink panel, so this matches the brands that only make e-readers.
+     */
+    val isEinkDevice: Boolean by lazy {
+        val brands = listOf("onyx", "boox", "boyue", "likebook", "bigme", "meebook", "pocketbook", "kobo", "tolino")
+        val ids = listOf(Build.MANUFACTURER, Build.BRAND).map { it.lowercase() }
+        ids.any { id -> brands.any { id.contains(it) } }
+    }
+
     val oneUiVersion: Double? by lazy {
         try {
             val semPlatformIntField = Build.VERSION::class.java.getDeclaredField("SEM_PLATFORM_INT")
