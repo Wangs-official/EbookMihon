@@ -8,6 +8,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 
 @Composable
 internal fun BrowseSourceLoadingItem() {
@@ -17,6 +18,6 @@ internal fun BrowseSourceLoadingItem() {
             .padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.Center,
     ) {
-        CircularProgressIndicator()
+        EinkLoadingIndicator()
     }
 }

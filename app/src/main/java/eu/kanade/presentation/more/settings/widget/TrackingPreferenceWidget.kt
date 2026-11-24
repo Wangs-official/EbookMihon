@@ -30,6 +30,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Check
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -99,9 +100,8 @@ fun TrackingPreferenceWidget(
                                 contentDescription = stringResource(MR.strings.refresh_tracker_profile),
                             )
                         } else {
-                            CircularProgressIndicator(
+                            EinkLoadingIndicator(
                                 modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
                             )
                         }
                     }

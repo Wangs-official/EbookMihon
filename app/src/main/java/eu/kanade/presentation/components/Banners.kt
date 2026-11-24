@@ -32,6 +32,7 @@ import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.i18n.stringResource
 
 val DownloadedOnlyBannerBackgroundColor
@@ -166,10 +167,9 @@ private fun IndexingDownloadBanner(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.Center,
     ) {
         var textHeight by remember { mutableStateOf(0.dp) }
-        CircularProgressIndicator(
+        EinkLoadingIndicator(
             modifier = Modifier.requiredSize(textHeight),
             color = MaterialTheme.colorScheme.onSecondary,
-            strokeWidth = textHeight / 8,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(

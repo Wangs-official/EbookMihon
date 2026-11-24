@@ -67,6 +67,7 @@ import mihon.icons.materialsymbols.rounded.VerifiedUser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -377,9 +378,8 @@ private fun ExtensionItemIcon(
     ) {
         val idle = installStep.isCompleted()
         if (!idle) {
-            CircularProgressIndicator(
+            EinkLoadingIndicator(
                 modifier = Modifier.size(48.dp),
-                strokeWidth = 2.dp,
             )
         }
 

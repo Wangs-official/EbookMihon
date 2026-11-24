@@ -30,48 +30,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 
 /**
- * A combined [CircularProgressIndicator] that always rotates.
- *
- * By always rotating we give the feedback to the user that the application isn't 'stuck'.
+ * An hourglass until there's progress, then a ring filled to it. Neither moves on its own, as e-ink panels
+ * redraw on every frame of an animation.
  */
 @Composable
 fun CombinedCircularProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedContent(
-        targetState = progress() == 0f,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-        label = "progressState",
-        modifier = modifier,
-    ) { indeterminate ->
-        if (indeterminate) {
-            // Indeterminate
-            CircularProgressIndicator()
-        } else {
-            // Determinate
-            val infiniteTransition = rememberInfiniteTransition(label = "infiniteRotation")
-            val rotation by infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(2000, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-                label = "rotation",
-            )
-            val animatedProgress by animateFloatAsState(
-                targetValue = progress(),
-                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
-                label = "progress",
-            )
-            CircularProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier.rotate(rotation),
-            )
-        }
+    if (progress() == 0f) {
+        EinkLoadingIndicator(modifier = modifier)
+    } else {
+        CircularProgressIndicator(
+            progress = progress,
+            modifier = modifier,
+        )
     }
 }
 

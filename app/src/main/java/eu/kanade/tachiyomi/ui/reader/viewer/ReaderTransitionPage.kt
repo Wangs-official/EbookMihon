@@ -21,6 +21,7 @@ import eu.kanade.presentation.reader.reportPress
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -57,7 +58,7 @@ fun ReaderTransitionPage(
                 modifier = Modifier.padding(statusPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                CircularProgressIndicator()
+                EinkLoadingIndicator()
                 Text(
                     text = stringResource(MR.strings.transition_pages_loading),
                     color = MaterialTheme.colorScheme.onBackground,

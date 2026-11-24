@@ -24,6 +24,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.roundedfilled.Error
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -69,11 +70,10 @@ fun GlobalSearchLoadingResultItem() {
             .fillMaxWidth()
             .padding(vertical = MaterialTheme.padding.medium),
     ) {
-        CircularProgressIndicator(
+        EinkLoadingIndicator(
             modifier = Modifier
                 .size(16.dp)
                 .align(Alignment.Center),
-            strokeWidth = 2.dp,
         )
     }
 }
