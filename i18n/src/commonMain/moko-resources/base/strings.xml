@@ -1093,4 +1093,7 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+    <string name="status_indicator_description">%1$s, %2$s, battery %3$d%%</string>
+    <string name="status_wifi_connected">Wi-Fi connected</string>
+    <string name="status_wifi_disconnected">Wi-Fi disconnected</string>
 </resources>

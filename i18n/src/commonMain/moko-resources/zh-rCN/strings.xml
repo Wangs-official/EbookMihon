@@ -960,4 +960,7 @@
     <string name="follow_language">跟随系统语言</string>
     <string name="time_24_hours">24小时</string>
     <string name="time_12_hours">12小时</string>
+    <string name="status_indicator_description">%1$s，%2$s，电量 %3$d%%</string>
+    <string name="status_wifi_connected">WLAN 已连接</string>
+    <string name="status_wifi_disconnected">WLAN 未连接</string>
 </resources>
