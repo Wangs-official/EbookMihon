@@ -76,6 +76,7 @@ private fun BaseTachiyomiTheme(
                 )
             }
         },
+        typography = AppTypography,
     ) {
         if (isHighContrast) {
             // Ripples leave ghosting on e-ink panels
