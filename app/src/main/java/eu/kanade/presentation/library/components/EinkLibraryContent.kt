@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -105,6 +106,7 @@ fun EinkLibraryContent(
     getItemCount: (Category) -> Int?,
     items: List<LibraryItem>,
     showCovers: Boolean,
+    columnsOverride: Int,
     paged: Boolean,
     selection: Set<Long>,
     searchQuery: String?,
@@ -179,10 +181,20 @@ fun EinkLibraryContent(
                 .fillMaxWidth()
                 .padding(start = 32.dp, end = 32.dp, top = 18.dp),
         ) {
-            val columns = if (showCovers) ((maxWidth + ColumnGap) / MinCardWidth).toInt().coerceIn(2, 6) else 1
-            val rowHeight = if (showCovers) CardHeight + RowGap else ListRowHeight
-            // Leaves room for the page bar below the grid
-            val rows = ((maxHeight - PagerBarSpace + RowGap) / rowHeight).toInt().coerceAtLeast(1)
+            val gridHeight = maxHeight - PagerBarSpace + RowGap
+            // At least two rows, shrinking covers from the design's 172dp when the screen is short
+            val coverHeight = if (showCovers) {
+                (gridHeight / 2 - CardTextHeight - RowGap).coerceIn(MinCoverHeight, MaxCoverHeight)
+            } else {
+                0.dp
+            }
+            val columns = when {
+                !showCovers -> 1
+                columnsOverride > 0 -> columnsOverride
+                else -> ((maxWidth + ColumnGap) / (coverHeight / COVER_ASPECT + ColumnGap)).toInt().coerceIn(2, 6)
+            }
+            val rowHeight = if (showCovers) coverHeight + CardTextHeight + RowGap else ListRowHeight
+            val rows = (gridHeight / rowHeight).toInt().coerceAtLeast(1)
             val pageSize = if (paged) columns * rows else items.size.coerceAtLeast(1)
             val pagination = rememberPagination(items.size, pageSize, key = currentCategoryIndex)
             val rowsOfItems = pagination.pageOf(items).chunked(columns)
@@ -197,6 +209,7 @@ fun EinkLibraryContent(
                         rowItems.forEach { item ->
                             CoverCard(
                                 item = item,
+                                coverHeight = coverHeight,
                                 selected = item.id in selection,
                                 selecting = selecting,
                                 onClick = { onClickManga(item.libraryManga) },
@@ -442,6 +455,7 @@ private fun SelectionAction(
 @Composable
 private fun CoverCard(
     item: LibraryItem,
+    coverHeight: Dp,
     selected: Boolean,
     selecting: Boolean,
     onClick: () -> Unit,
@@ -459,7 +473,7 @@ private fun CoverCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(CoverHeight)
+                .height(coverHeight)
                 .then(
                     if (selected) {
                         Modifier.border(3.dp, colors.onSurface, RectangleShape).padding(5.dp)
@@ -614,9 +628,12 @@ private fun progressText(manga: LibraryManga): String = when {
     else -> stringResource(MR.strings.library_read_progress, manga.readCount, manga.totalChapters)
 }
 
-private val CoverHeight = 172.dp
-private val CardHeight = 172.dp + 46.dp
-private val MinCardWidth = 130.dp
+private val MaxCoverHeight = 172.dp
+private val MinCoverHeight = 110.dp
+private val CardTextHeight = 46.dp
+
+// Height over width of the design's cards
+private const val COVER_ASPECT = 1.41f
 private val ColumnGap = 16.dp
 private val RowGap = 18.dp
 private val ListRowHeight = 54.dp

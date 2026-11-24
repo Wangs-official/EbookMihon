@@ -1139,4 +1139,15 @@
     <string name="status_menu_battery">Show battery</string>
     <string name="status_menu_wifi">Show Wi-Fi</string>
     <string name="status_menu_exit">Exit app</string>
+    <string name="library_settings">Library settings</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_only">Only</string>
+    <string name="filter_exclude">Exclude</string>
+    <string name="library_filter_by_state">Filter by state</string>
+    <string name="library_filter_hint">"Exclude" hides matching entries, "Tracked" filters by each tracking service</string>
+    <string name="library_sort_hint">Sort by · tap again to reverse</string>
+    <string name="sort_ascending">Ascending ↑</string>
+    <string name="sort_descending">Descending ↓</string>
+    <string name="library_columns_fewer">One column fewer</string>
+    <string name="library_columns_more">One column more</string>
 </resources>

@@ -1006,4 +1006,15 @@
     <string name="status_menu_battery">显示电量</string>
     <string name="status_menu_wifi">显示 WLAN</string>
     <string name="status_menu_exit">退出应用</string>
+    <string name="library_settings">书架设置</string>
+    <string name="filter_any">不限</string>
+    <string name="filter_only">仅显示</string>
+    <string name="filter_exclude">排除</string>
+    <string name="library_filter_by_state">按状态筛选</string>
+    <string name="library_filter_hint">“排除”将隐藏符合条件的条目，“已追踪”按追踪服务分别筛选</string>
+    <string name="library_sort_hint">排序方式 · 再点一次切换升降序</string>
+    <string name="sort_ascending">升序 ↑</string>
+    <string name="sort_descending">降序 ↓</string>
+    <string name="library_columns_fewer">减少一列</string>
+    <string name="library_columns_more">增加一列</string>
 </resources>

@@ -47,6 +47,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
@@ -54,6 +55,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -86,6 +88,8 @@ fun LibraryTab() {
     val einkPreferences = remember { context.appGraph.einkPreferences }
     val showCovers by remember { einkPreferences.showCoversChanges() }.collectAsState(einkPreferences.isShowCovers())
     val pagedLists by remember { einkPreferences.pagedListsChanges() }.collectAsState(einkPreferences.isPagedLists())
+    val displayMode by settingsViewModel.libraryPreferences.displayMode.collectAsState()
+    val columnsOverride by settingsViewModel.libraryPreferences.portraitColumns.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         when {
@@ -113,7 +117,8 @@ fun LibraryTab() {
                     onSelectCategory = viewModel::updateActiveCategoryIndex,
                     getItemCount = { state.getItemCountForCategory(it) },
                     items = activeCategory?.let { state.getItemsForCategory(it) }.orEmpty(),
-                    showCovers = showCovers,
+                    showCovers = showCovers && displayMode != LibraryDisplayMode.List,
+                    columnsOverride = columnsOverride,
                     paged = pagedLists,
                     selection = state.selection,
                     searchQuery = state.searchQuery,
@@ -181,17 +186,18 @@ fun LibraryTab() {
             }
         }
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
-    }
-
-    val onDismissRequest = viewModel::closeDialog
-    when (val dialog = state.dialog) {
-        is LibraryViewModel.Dialog.SettingsSheet -> run {
+        if (state.dialog is LibraryViewModel.Dialog.SettingsSheet) {
             LibrarySettingsDialog(
-                onDismissRequest = onDismissRequest,
+                onDismissRequest = viewModel::closeDialog,
                 viewModel = settingsViewModel,
                 category = state.activeCategory,
             )
         }
+    }
+
+    val onDismissRequest = viewModel::closeDialog
+    when (val dialog = state.dialog) {
+        is LibraryViewModel.Dialog.SettingsSheet -> {}
         is LibraryViewModel.Dialog.ChangeCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
@@ -228,7 +234,7 @@ fun LibraryTab() {
 
     LaunchedEffect(state.selectionMode, state.dialog) {
         resultBus.sendResult(
-            result = ShowBottomNavEvent(!state.selectionMode),
+            result = ShowBottomNavEvent(!state.selectionMode && state.dialog !is LibraryViewModel.Dialog.SettingsSheet),
         )
     }
 
