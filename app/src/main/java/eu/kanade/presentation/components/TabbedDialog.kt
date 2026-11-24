@@ -1,19 +1,17 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.TabText
+import tachiyomi.presentation.core.components.eink.EinkChip
+import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
+import tachiyomi.presentation.core.components.eink.EinkIconButton
 import tachiyomi.presentation.core.i18n.stringResource
 
 object TabbedDialogPaddings {
@@ -36,6 +39,10 @@ object TabbedDialogPaddings {
     val Vertical = 8.dp
 }
 
+/**
+ * Settings split into tabs, shown as a full page with the tabs as chips. Tabs switch instantly; the pager
+ * doesn't follow swipes.
+ */
 @Composable
 fun TabbedDialog(
     onDismissRequest: () -> Unit,
@@ -45,37 +52,55 @@ fun TabbedDialog(
     pagerState: PagerState = rememberPagerState { tabTitles.size },
     content: @Composable (Int) -> Unit,
 ) {
-    AdaptiveSheet(
-        modifier = modifier,
+    Dialog(
         onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val scope = rememberCoroutineScope()
-
-        Column {
-            Row {
-                PrimaryTabRow(
-                    modifier = Modifier.weight(1f),
-                    selectedTabIndex = pagerState.currentPage,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(top = 20.dp),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EinkIconButton(
+                    icon = MaterialSymbols.Rounded.Close,
+                    contentDescription = stringResource(MR.strings.action_close),
+                    onClick = onDismissRequest,
+                )
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     tabTitles.fastForEachIndexed { index, tab ->
-                        Tab(
+                        EinkChip(
+                            text = tab,
                             selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { TabText(text = tab) },
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = { scope.launch { pagerState.scrollToPage(index) } },
                         )
                     }
                 }
-
                 tabOverflowMenuContent?.let { MoreMenu(it) }
+                StatusIndicator()
             }
 
             HorizontalPager(
-                modifier = Modifier.animateContentSize(),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 12.dp),
                 state = pagerState,
+                userScrollEnabled = false,
                 verticalAlignment = Alignment.Top,
-                pageContent = { page -> content(page) },
+                pageContent = { page ->
+                    Box(modifier = Modifier.padding(horizontal = 8.dp)) { content(page) }
+                },
             )
         }
     }
@@ -86,14 +111,13 @@ private fun MoreMenu(
     content: @Composable ColumnScope.(() -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.wrapContentSize(Alignment.TopStart)) {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                imageVector = MaterialSymbols.Rounded.MoreVert,
-                contentDescription = stringResource(MR.strings.label_more),
-            )
-        }
-        DropdownMenu(
+    Box {
+        EinkIconButton(
+            icon = MaterialSymbols.Rounded.MoreVert,
+            contentDescription = stringResource(MR.strings.label_more),
+            onClick = { expanded = true },
+        )
+        EinkDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {

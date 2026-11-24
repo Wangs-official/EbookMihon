@@ -1,17 +1,32 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import mihon.presentation.core.util.isTabletUi
-import tachiyomi.presentation.core.components.AdaptiveSheet as AdaptiveSheetImpl
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Close
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Sheet with adaptive position aligned to bottom on small screen, otherwise aligned to center
- * and will not be able to dismissed with swipe gesture.
+ * What used to be a bottom sheet, shown as a full page with a close button, as e-ink can't show a sheet
+ * sliding up and the design has no sheets.
  *
- * Max width of the content is set to 460 dp.
+ * [enableImplicitDismiss] lets the back key close it; turn it off when the content handles back itself.
  */
 @Composable
 fun AdaptiveSheet(
@@ -20,24 +35,43 @@ fun AdaptiveSheet(
     enableImplicitDismiss: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val isTabletUi = isTabletUi()
-
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = dialogProperties,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+            dismissOnBackPress = enableImplicitDismiss,
+            dismissOnClickOutside = false,
+        ),
     ) {
-        AdaptiveSheetImpl(
-            isTabletUi = isTabletUi,
-            enableImplicitDismiss = enableImplicitDismiss,
-            onDismissRequest = onDismissRequest,
-            modifier = modifier,
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(top = 20.dp),
         ) {
-            content()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EinkIconButton(
+                    icon = MaterialSymbols.Rounded.Close,
+                    contentDescription = stringResource(MR.strings.action_close),
+                    onClick = onDismissRequest,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                StatusIndicator()
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+            ) {
+                content()
+            }
         }
     }
 }
-
-private val dialogProperties = DialogProperties(
-    usePlatformDefaultWidth = false,
-    decorFitsSystemWindows = true,
-)
