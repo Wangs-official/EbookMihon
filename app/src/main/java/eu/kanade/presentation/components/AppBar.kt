@@ -142,11 +142,13 @@ fun AppBar(
     // Action mode
     isActionMode: Boolean = false,
     onCancelActionMode: () -> Unit = {},
+    showStatus: Boolean = true,
 
     @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     EinkTitleRow(
         title = titleContent,
+        showStatus = showStatus,
         navigateUp = if (isActionMode) onCancelActionMode else navigateUp,
         navigationIcon = if (isActionMode) MaterialSymbols.Rounded.Close else navigationIcon,
         navigationDescription = if (isActionMode) stringResource(MR.strings.action_cancel) else null,

@@ -67,6 +67,7 @@ fun EinkTitleRow(
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
     navigationDescription: String? = null,
+    showStatus: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -94,13 +95,13 @@ fun EinkTitleRow(
                 content = title,
             )
         }
-        if (!statusAtEnd) StatusIndicator()
+        if (showStatus && !statusAtEnd) StatusIndicator()
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = actions,
         )
-        if (statusAtEnd) StatusIndicator()
+        if (showStatus && statusAtEnd) StatusIndicator()
     }
 }
 
