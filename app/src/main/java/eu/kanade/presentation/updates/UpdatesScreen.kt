@@ -132,6 +132,7 @@ fun UpdateScreen(
                         }
                     } else {
                         FastScrollLazyColumn(
+                            pagerBar = true,
                             contentPadding = contentPadding,
                         ) {
                             updatesLastUpdatedItem(lastUpdated)

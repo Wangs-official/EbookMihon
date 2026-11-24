@@ -3,9 +3,14 @@ package tachiyomi.presentation.core.components.eink
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -13,11 +18,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.KeyboardArrowLeft
+import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
 
 /**
@@ -151,3 +163,45 @@ fun Modifier.pagedScroll(scroller: PageScroller): Modifier {
 }
 
 private val SwipeThreshold = 48.dp
+
+/**
+ * Previous and next buttons around the page number of a paged list, for screens that show their position.
+ * The page count is estimated from how many items fit on the current page.
+ */
+@Composable
+fun EinkListPagerBar(state: LazyListState, modifier: Modifier = Modifier) {
+    if (!LocalPagedScrolling.current) return
+    val scope = rememberCoroutineScope()
+    val scroller = remember(state) { LazyListPageScroller(state) }
+    val info = state.layoutInfo
+    val perPage = info.visibleItemsInfo.size.coerceAtLeast(1)
+    val pageCount = ((info.totalItemsCount + perPage - 1) / perPage).coerceAtLeast(1)
+    val lastIndex = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+    val page = if (!state.canScrollForward) pageCount else ((lastIndex + 1) / perPage).coerceIn(1, pageCount)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        EinkPillButton(
+            text = stringResource(MR.strings.pager_previous),
+            onClick = { scope.launch { scroller.page(forward = false) } },
+            enabled = state.canScrollBackward,
+            height = 44.dp,
+            leadingIcon = MaterialSymbols.Rounded.KeyboardArrowLeft,
+        )
+        Text(
+            text = stringResource(MR.strings.pager_position, page.toString(), pageCount),
+            fontSize = 15.sp,
+        )
+        EinkPillButton(
+            text = stringResource(MR.strings.pager_next),
+            onClick = { scope.launch { scroller.page(forward = true) } },
+            enabled = state.canScrollForward,
+            height = 44.dp,
+            trailingIcon = MaterialSymbols.Rounded.KeyboardArrowRight,
+        )
+    }
+}

@@ -29,8 +29,8 @@ import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 @Composable
 fun Modifier.selectedBackground(isSelected: Boolean): Modifier {
     if (!isSelected) return this
-    val alpha = if (isSystemInDarkTheme()) 0.16f else 0.22f
-    val color = MaterialTheme.colorScheme.secondary.copy(alpha = alpha)
+    // Opaque, as e-ink shows translucent fills as uneven grey
+    val color = MaterialTheme.colorScheme.secondaryContainer
     return this.drawBehind { drawRect(color) }
 }
 
