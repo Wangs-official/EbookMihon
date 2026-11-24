@@ -1,5 +1,6 @@
 package tachiyomi.presentation.core.components.eink
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
 
 /**
  * A 220dp menu anchored to its trigger, outlined instead of shadowed.
@@ -30,11 +32,14 @@ fun EinkDropdownMenu(
     offset: DpOffset = DpOffset(0.dp, 4.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // A focusable popup would make the system show its bars, so back is handled here instead
+    BackHandler(enabled = expanded, onBack = onDismissRequest)
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier.width(220.dp),
         offset = offset,
+        properties = PopupProperties(focusable = false),
         shape = RoundedCornerShape(14.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
