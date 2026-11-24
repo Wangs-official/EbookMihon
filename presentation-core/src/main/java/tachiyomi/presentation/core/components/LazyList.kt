@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.eink.LocalPagedScrolling
+import tachiyomi.presentation.core.components.eink.pagedScroll
 
 /**
  * LazyColumn with scrollbar.
@@ -38,12 +40,13 @@ fun ScrollbarLazyColumn(
         propagateMinConstraints = true,
     ) {
         LazyColumn(
+            modifier = Modifier.pagedScroll(state),
             state = state,
             contentPadding = contentPadding,
             reverseLayout = reverseLayout,
             verticalArrangement = verticalArrangement,
             horizontalAlignment = horizontalAlignment,
-            userScrollEnabled = userScrollEnabled,
+            userScrollEnabled = userScrollEnabled && !LocalPagedScrolling.current,
             content = content,
         )
         state.scrollIndicatorState?.let { indicatorState ->
@@ -87,12 +90,13 @@ fun FastScrollLazyColumn(
         endContentPadding = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
     ) {
         LazyColumn(
+            modifier = Modifier.pagedScroll(state),
             state = state,
             contentPadding = contentPadding,
             reverseLayout = reverseLayout,
             verticalArrangement = verticalArrangement,
             horizontalAlignment = horizontalAlignment,
-            userScrollEnabled = userScrollEnabled,
+            userScrollEnabled = userScrollEnabled && !LocalPagedScrolling.current,
             content = content,
         )
     }

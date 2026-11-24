@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import mihon.icons.simpleicons.Patreon
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.einkVerticalScroll
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -50,7 +50,7 @@ fun SupportUsScreen() {
     ) { paddingValues ->
         Column(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(
+            modifier = Modifier.einkVerticalScroll(rememberScrollState()).padding(
                 remember(paddingValues) {
                     object : PaddingValues {
                         override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -70,6 +69,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.eink.EinkChip
 import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
 import tachiyomi.presentation.core.components.eink.EinkIconButton
@@ -230,7 +230,7 @@ fun EinkLibraryContent(
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                ScrollbarLazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(rowsOfItems) { ItemRow(it) }
                 }
             }

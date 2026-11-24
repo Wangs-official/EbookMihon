@@ -33,6 +33,7 @@ import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.eink.LocalPagedScrolling
 import tachiyomi.presentation.core.theme.LocalUiAnimationsEnabled
 
 @Composable
@@ -48,6 +49,8 @@ fun TachiyomiTheme(
         .collectAsState(einkPreferences.isHighContrast())
     val animationsDisabled by remember { einkPreferences.uiAnimationsDisabledChanges() }
         .collectAsState(einkPreferences.isUiAnimationsDisabled())
+    val pagedLists by remember { einkPreferences.pagedListsChanges() }
+        .collectAsState(einkPreferences.isPagedLists())
     BaseTachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
@@ -56,13 +59,14 @@ fun TachiyomiTheme(
     ) {
         if (animationsDisabled) {
             CompositionLocalProvider(
+                LocalPagedScrolling provides pagedLists,
                 LocalUiAnimationsEnabled provides false,
                 LocalViewConfiguration provides NoFlingViewConfiguration(LocalViewConfiguration.current),
                 LocalOverscrollFactory provides null,
                 content = content,
             )
         } else {
-            content()
+            CompositionLocalProvider(LocalPagedScrolling provides pagedLists, content = content)
         }
     }
 }

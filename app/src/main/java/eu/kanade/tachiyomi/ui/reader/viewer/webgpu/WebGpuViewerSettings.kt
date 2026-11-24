@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -67,6 +66,7 @@ import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
+import tachiyomi.presentation.core.components.eink.einkVerticalScroll
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -338,7 +338,7 @@ private fun rememberShaderPicker(pref: Preference<List<WebGpuShader>>, sampler: 
             },
             title = { Text(stringResource(MR.strings.image_filter_invalid)) },
             text = {
-                SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
+                SelectionContainer(Modifier.einkVerticalScroll(rememberScrollState())) {
                     Text(
                         text = message,
                         fontFamily = FontFamily.Monospace,

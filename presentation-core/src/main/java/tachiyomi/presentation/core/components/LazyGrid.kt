@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.eink.LocalPagedScrolling
+import tachiyomi.presentation.core.components.eink.pagedScroll
 
 @Composable
 fun FastScrollLazyVerticalGrid(
@@ -43,12 +45,13 @@ fun FastScrollLazyVerticalGrid(
     ) {
         LazyVerticalGrid(
             columns = columns,
+            modifier = Modifier.pagedScroll(state),
             state = state,
             contentPadding = contentPadding,
             reverseLayout = reverseLayout,
             verticalArrangement = verticalArrangement,
             horizontalArrangement = horizontalArrangement,
-            userScrollEnabled = userScrollEnabled,
+            userScrollEnabled = userScrollEnabled && !LocalPagedScrolling.current,
             content = content,
         )
     }

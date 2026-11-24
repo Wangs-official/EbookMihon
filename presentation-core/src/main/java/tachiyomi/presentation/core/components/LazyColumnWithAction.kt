@@ -29,7 +29,7 @@ fun LazyColumnWithAction(
             .padding(contentPadding)
             .fillMaxSize(),
     ) {
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.weight(1f),
             content = content,
         )

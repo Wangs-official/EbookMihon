@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +38,7 @@ import tachiyomi.presentation.core.components.eink.EinkGroupHeader
 import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.eink.EinkSwitch
 import tachiyomi.presentation.core.components.eink.EinkSwitchRow
+import tachiyomi.presentation.core.components.eink.einkVerticalScroll
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -90,7 +90,7 @@ fun SettingsEinkScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
+            .einkVerticalScroll(rememberScrollState())
             .padding(start = 32.dp, end = 32.dp, top = 20.dp, bottom = 24.dp),
     ) {
         EinkTitleRow(
