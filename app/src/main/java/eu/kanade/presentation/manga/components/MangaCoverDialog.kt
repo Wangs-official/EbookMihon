@@ -54,6 +54,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
 import tachiyomi.presentation.core.components.eink.EinkMenuItem
 import tachiyomi.presentation.core.components.eink.EinkPillButton
+import tachiyomi.presentation.core.components.eink.HideDialogSystemBars
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
@@ -79,6 +80,7 @@ fun MangaCoverDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
+        HideDialogSystemBars()
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             containerColor = MaterialTheme.colorScheme.surface,

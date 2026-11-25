@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -473,11 +474,18 @@ private fun MangaInfo(
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     var expanded by rememberSaveable(manga.id) { mutableStateOf(expandByDefault) }
+    val description = manga.description?.trim().orEmpty()
+    val tags = manga.genre.orEmpty().filter { it.isNotBlank() }
     Column(modifier = modifier.padding(top = 16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        // The details sit beside the cover and end with it, so the chapters below get most of the page
+        Row(
+            modifier = Modifier.height(CoverHeight),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
             MangaCover.Book(
                 modifier = Modifier
                     .width(CoverWidth)
+                    .fillMaxHeight()
                     .border(EinkStrokeWidth, colors.onSurface),
                 data = ImageRequest.Builder(context).data(manga).build(),
                 contentDescription = stringResource(MR.strings.manga_cover),
@@ -485,16 +493,18 @@ private fun MangaInfo(
                 onClick = onCoverClick,
             )
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = manga.title.ifBlank { stringResource(MR.strings.unknown_title) },
                     fontFamily = TitleFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
-                    maxLines = 3,
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.combinedClickable(
                         onClick = { if (manga.title.isNotBlank()) onSearch(manga.title, true) },
@@ -504,64 +514,76 @@ private fun MangaInfo(
                 val people = listOfNotNull(manga.author, manga.artist)
                     .filter { it.isNotBlank() }
                     .distinct()
-                if (people.isNotEmpty()) {
-                    Text(text = people.joinToString(" / "), fontSize = 14.sp, maxLines = 2)
-                }
+                    .joinToString(" / ")
                 Text(
                     text = listOfNotNull(
-                        statusText(manga.status),
-                        sourceName + if (isStubSource) " (" + stringResource(MR.strings.not_installed) + ")" else "",
-                        nextUpdateText(nextUpdate).takeIf { manga.favorite },
-                    ).joinToString(" · "),
+                        people.ifEmpty { null },
+                        listOfNotNull(
+                            statusText(manga.status),
+                            sourceName + if (isStubSource) {
+                                " (" + stringResource(
+                                    MR.strings.not_installed,
+                                ) + ")"
+                            } else {
+                                ""
+                            },
+                            nextUpdateText(nextUpdate).takeIf { manga.favorite },
+                        ).joinToString(" · "),
+                    ).joinToString(" | "),
                     fontSize = 13.sp,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                val tags = manga.genre.orEmpty().filter { it.isNotBlank() }
+                Text(
+                    text = description,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                    color = colors.onSurfaceVariant,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clickable { expanded = !expanded },
+                )
                 if (tags.isNotEmpty()) {
                     FlowRow(
-                        modifier = Modifier.padding(top = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
+                        maxLines = 1,
                     ) {
-                        (if (expanded) tags else tags.take(COLLAPSED_TAGS)).forEach { tag ->
-                            Tag(text = tag, onClick = { onTagSearch(tag) })
-                        }
+                        tags.forEach { tag -> Tag(text = tag, onClick = { onTagSearch(tag) }) }
                     }
                 }
             }
         }
-        val description = manga.description?.trim().orEmpty()
-        if (description.isNotEmpty() || manga.notes.isNotBlank()) {
+        if (expanded && (description.isNotEmpty() || manga.notes.isNotBlank() || tags.isNotEmpty())) {
             Column(
                 modifier = Modifier
                     .padding(top = 10.dp)
-                    .clickable { expanded = !expanded },
+                    .clickable { expanded = false },
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (description.isNotEmpty()) {
-                    Text(
-                        text = description,
-                        fontSize = 13.sp,
-                        lineHeight = 21.sp,
-                        color = colors.onSurfaceVariant,
-                        maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(text = description, fontSize = 13.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
                 }
-                if (expanded && manga.notes.isNotBlank()) {
+                if (manga.notes.isNotBlank()) {
                     Text(
                         text = manga.notes,
                         fontSize = 13.sp,
                         lineHeight = 21.sp,
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .clickable(onClick = onEditNotes),
+                        modifier = Modifier.clickable(onClick = onEditNotes),
                     )
                 }
+                if (tags.size > 1) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        tags.forEach { tag -> Tag(text = tag, onClick = { onTagSearch(tag) }) }
+                    }
+                }
                 Text(
-                    text = stringResource(
-                        if (expanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
-                    ),
+                    text = stringResource(MR.strings.manga_info_collapse),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -903,14 +925,13 @@ private fun nextUpdateText(nextUpdate: Instant?): String? {
     }
 }
 
-private val CoverWidth = 130.dp
+private val CoverWidth = 110.dp
+private val CoverHeight = 156.dp
 private val ChapterHeaderHeight = 46.dp
-private val ChapterRowHeight = 60.dp
+private val ChapterRowHeight = 48.dp
 private val TileHeight = 44.dp
 private val TileGap = 8.dp
 private const val GRID_COLUMNS = 6
-private const val COLLAPSED_TAGS = 4
-private const val COLLAPSED_DESCRIPTION_LINES = 2
 
 @Composable
 private fun SharedMangaBottomActionMenu(

@@ -3,22 +3,18 @@ package eu.kanade.presentation.manga.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +23,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -91,6 +86,7 @@ fun MangaChapterListItem(
     )
 
     val content: @Composable () -> Unit = {
+        // One line, with the date where the second line used to be, so a page holds more chapters
         Row(
             modifier = modifier
                 .selectedBackground(selected)
@@ -107,87 +103,56 @@ fun MangaChapterListItem(
                         1.dp.toPx(),
                     )
                 }
-                .heightIn(min = 54.dp)
-                .padding(vertical = 8.dp),
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
+            Row(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    var textHeight by remember { mutableIntStateOf(0) }
-                    if (bookmark) {
-                        Icon(
-                            imageVector = MaterialSymbols.RoundedFilled.Bookmark,
-                            contentDescription = stringResource(MR.strings.action_filter_bookmarked),
-                            modifier = Modifier
-                                .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
-                            tint = titleColor,
-                        )
-                    }
-                    // Unread is told by weight, as e-ink can't rely on colour
-                    Text(
-                        text = title,
-                        fontSize = 15.sp,
-                        fontWeight = if (read) FontWeight.Normal else FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { textHeight = it.size.height },
-                        color = titleColor,
+                if (bookmark) {
+                    Icon(
+                        imageVector = MaterialSymbols.RoundedFilled.Bookmark,
+                        contentDescription = stringResource(MR.strings.action_filter_bookmarked),
+                        modifier = Modifier.size(16.dp),
+                        tint = titleColor,
                     )
-                    if (new) {
-                        Text(
-                            text = stringResource(MR.strings.chapter_new_badge),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.surface,
-                            modifier = Modifier
-                                .padding(start = 4.dp)
-                                .background(colors.onSurface, CircleShape)
-                                .padding(horizontal = 6.dp),
-                        )
-                    }
                 }
-
-                Row {
-                    val subtitleStyle = MaterialTheme.typography.bodySmall
-                        .merge(fontSize = 13.sp, color = if (read) titleColor else colors.onSurfaceVariant)
-                    ProvideTextStyle(value = subtitleStyle) {
-                        if (date != null) {
-                            Text(
-                                text = date,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (readProgress != null || scanlator != null) DotSeparatorText()
-                        }
-                        if (readProgress != null) {
-                            Text(
-                                text = readProgress,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = colors.disabledContent,
-                            )
-                            if (scanlator != null) DotSeparatorText()
-                        }
-                        if (scanlator != null) {
-                            Text(
-                                text = scanlator,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                // Unread is told by weight, as e-ink can't rely on colour
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = if (read) FontWeight.Normal else FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = titleColor,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (new) {
+                    Text(
+                        text = stringResource(MR.strings.chapter_new_badge),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.surface,
+                        modifier = Modifier
+                            .background(colors.onSurface, CircleShape)
+                            .padding(horizontal = 6.dp),
+                    )
                 }
             }
-
+            val detail = readProgress ?: date ?: scanlator
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    fontSize = 13.sp,
+                    color = if (read || readProgress != null) colors.disabledContent else colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
             ChapterDownloadIndicator(
                 enabled = downloadIndicatorEnabled,
-                modifier = Modifier.padding(start = 4.dp),
                 downloadStateProvider = downloadStateProvider,
                 downloadProgressProvider = downloadProgressProvider,
                 onClick = { onDownloadClick?.invoke(it) },
