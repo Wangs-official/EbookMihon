@@ -1204,4 +1204,6 @@
     <string name="unlock_locked_title">%1$s is locked</string>
     <string name="unlock_locked_summary">Unlock with your fingerprint, face or device password</string>
     <string name="unlock_action">Unlock</string>
+    <string name="status_menu_pin">Pin screen</string>
+    <string name="status_menu_unpin">Unpin screen</string>
 </resources>

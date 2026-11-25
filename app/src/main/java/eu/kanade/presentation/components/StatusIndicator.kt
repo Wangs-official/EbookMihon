@@ -1,6 +1,7 @@
 package eu.kanade.presentation.components
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -228,6 +229,17 @@ private fun StatusMenu(
             },
         )
         EinkMenuDivider()
+        // Screen pinning is the one way to stop the system's swipe up from leaving the app
+        val pinned = remember(expanded) {
+            context.getSystemService<ActivityManager>()?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+        }
+        EinkMenuItem(
+            text = stringResource(if (pinned) MR.strings.status_menu_unpin else MR.strings.status_menu_pin),
+            onClick = {
+                onDismissRequest()
+                if (pinned) activity?.stopLockTask() else activity?.startLockTask()
+            },
+        )
         EinkMenuItem(
             text = stringResource(MR.strings.status_menu_exit),
             onClick = {
