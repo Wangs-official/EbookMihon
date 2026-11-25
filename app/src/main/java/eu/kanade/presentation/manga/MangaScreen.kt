@@ -774,6 +774,7 @@ private fun ChapterRow(
         read = item.chapter.read,
         bookmark = item.chapter.bookmark,
         new = item.isNew(manga),
+        selecting = selecting,
         selected = item.selected,
         downloadIndicatorEnabled = !selecting && !manga.isLocal(),
         downloadStateProvider = { item.downloadState },
@@ -859,7 +860,24 @@ private fun ChapterTile(
             color = content,
             maxLines = 1,
         )
-        if (item.isDownloaded) {
+        if (item.selected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(3.dp)
+                    .size(16.dp)
+                    .background(colors.onSurface, CircleShape)
+                    .border(EinkStrokeWidth, colors.surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Check,
+                    contentDescription = null,
+                    tint = colors.surface,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+        } else if (item.isDownloaded) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Download,
                 contentDescription = null,

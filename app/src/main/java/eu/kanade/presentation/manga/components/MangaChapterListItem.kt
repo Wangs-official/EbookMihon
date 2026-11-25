@@ -1,14 +1,17 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +57,7 @@ fun MangaChapterListItem(
     read: Boolean,
     bookmark: Boolean,
     new: Boolean,
+    selecting: Boolean,
     selected: Boolean,
     downloadIndicatorEnabled: Boolean,
     downloadStateProvider: () -> Download.State,
@@ -107,6 +111,8 @@ fun MangaChapterListItem(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // A check box per row while selecting, as a grey row fill doesn't show on e-ink
+            if (selecting) SelectionBox(selected = selected)
             Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -231,3 +237,25 @@ private fun swipeAction(
 }
 
 private val swipeActionThreshold = 56.dp
+
+@Composable
+private fun SelectionBox(selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(6.dp)
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .background(if (selected) colors.onSurface else colors.surface, shape)
+            .border(2.dp, colors.onSurface, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Check,
+                contentDescription = null,
+                tint = colors.surface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
