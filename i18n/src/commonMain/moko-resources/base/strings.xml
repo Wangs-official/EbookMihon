@@ -1153,4 +1153,7 @@
     <string name="sort_descending">Descending ↓</string>
     <string name="library_columns_fewer">One column fewer</string>
     <string name="library_columns_more">One column more</string>
+    <string name="more_group_content">Content</string>
+    <string name="more_group_app">App</string>
+    <string name="more_data_summary">Backup, restore, cache</string>
 </resources>

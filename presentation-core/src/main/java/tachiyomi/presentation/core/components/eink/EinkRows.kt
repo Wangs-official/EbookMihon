@@ -103,11 +103,13 @@ fun EinkSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
     EinkRow(
         title = title,
         subtitle = subtitle,
+        icon = icon,
         enabled = enabled,
         modifier = modifier.toggleable(
             value = checked,

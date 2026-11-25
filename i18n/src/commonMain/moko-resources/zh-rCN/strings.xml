@@ -1020,4 +1020,7 @@
     <string name="sort_descending">降序 ↓</string>
     <string name="library_columns_fewer">减少一列</string>
     <string name="library_columns_more">增加一列</string>
+    <string name="more_group_content">内容</string>
+    <string name="more_group_app">应用</string>
+    <string name="more_data_summary">备份、恢复、清理缓存</string>
 </resources>
