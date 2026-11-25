@@ -243,16 +243,19 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 add(CoverRequestInterceptor())
             }
 
+            // E-readers are short on memory, and show only a page of covers at a time in grey, where RGB_565's
+            // missing colour depth doesn't show
+            val einkMode = graph.einkPreferences.einkMode.get()
             memoryCache(
                 MemoryCache.Builder()
-                    .maxSizePercent(context)
+                    .apply { if (einkMode) maxSizePercent(context, 0.1) else maxSizePercent(context) }
                     .build(),
             )
 
             // Covers appear at once while UI animations are off, as a fade redraws e-ink many times
             val crossfadeMillis = (300 * this@App.animatorDurationScale).toInt()
             crossfade(if (graph.einkPreferences.isUiAnimationsDisabled()) 0 else crossfadeMillis)
-            allowRgb565(DeviceUtil.isLowRamDevice(this@App))
+            allowRgb565(einkMode || DeviceUtil.isLowRamDevice(this@App))
             if (networkPreferences.verboseLogging.get()) logger(DebugLogger())
 
             // Coil spawns a new thread for every image load by default
