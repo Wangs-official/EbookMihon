@@ -32,6 +32,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkChip
 import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
 import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.HideDialogSystemBars
 import tachiyomi.presentation.core.i18n.stringResource
 
 object TabbedDialogPaddings {
@@ -56,6 +57,7 @@ fun TabbedDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        HideDialogSystemBars()
         val scope = rememberCoroutineScope()
         Column(
             modifier = modifier

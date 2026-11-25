@@ -20,6 +20,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Close
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.HideDialogSystemBars
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -44,6 +45,7 @@ fun AdaptiveSheet(
             dismissOnClickOutside = false,
         ),
     ) {
+        HideDialogSystemBars()
         Column(
             modifier = modifier
                 .fillMaxSize()

@@ -28,7 +28,10 @@ fun AlertDialog(
 ) {
     MaterialAlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
+        confirmButton = {
+            HideDialogSystemBars()
+            confirmButton()
+        },
         modifier = modifier.border(EinkStrokeWidth, MaterialTheme.colorScheme.onSurface, shape),
         dismissButton = dismissButton,
         icon = icon,
