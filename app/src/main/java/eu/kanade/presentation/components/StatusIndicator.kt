@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -90,9 +89,10 @@ fun StatusIndicator(
     style: StatusIndicatorStyle? = null,
 ) {
     val context = LocalContext.current
-    val time = rememberMinuteTime()
-    val wifi = rememberWifiConnected()
-    val battery = rememberBattery()
+    val status = rememberDeviceStatus()
+    val time = status.time
+    val wifi = status.wifi
+    val battery = status.battery
 
     val timeText = time.format(TimeFormatter)
     val uiPreferences = remember { context.appGraph.uiPreferences }
@@ -326,66 +326,97 @@ private fun BatteryGlyph(percent: Int, showPercentage: Boolean, scale: Float = 1
     }
 }
 
-@Composable
-private fun rememberMinuteTime(): LocalTime {
-    val context = LocalContext.current
-    var time by remember { mutableStateOf(LocalTime.now().truncatedTo(ChronoUnit.MINUTES)) }
-    DisposableEffect(context) {
-        val filter = IntentFilter().apply {
+@Immutable
+private data class BatteryState(val percent: Int, val charging: Boolean)
+
+/**
+ * One set of listeners for every indicator, holding on to the last values between pages. A page's own listeners
+ * would start from defaults and correct them a frame later, refreshing the status twice on every page open.
+ */
+private object DeviceStatus {
+    var time by mutableStateOf(LocalTime.MIN)
+    var wifi by mutableStateOf(false)
+    var battery by mutableStateOf(BatteryState(percent = 100, charging = false))
+
+    private var users = 0
+    private var stop: (() -> Unit)? = null
+
+    /** Brings the values up to date, for the first indicator to compose with while nothing listens. */
+    fun refresh(context: Context) {
+        if (users > 0) return
+        time = currentMinute()
+        wifi = context.getSystemService<ConnectivityManager>()?.let { manager ->
+            manager.getNetworkCapabilities(manager.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        } ?: false
+        context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(::updateBattery)
+    }
+
+    fun acquire(context: Context) {
+        if (users++ == 0) stop = listen(context.applicationContext)
+    }
+
+    fun release() {
+        if (--users == 0) {
+            stop?.invoke()
+            stop = null
+        }
+    }
+
+    private fun listen(context: Context): () -> Unit {
+        val timeFilter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
             addAction(Intent.ACTION_TIME_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
-        val receiver = context.registerReceiverCompat(filter) {
-            time = LocalTime.now().truncatedTo(ChronoUnit.MINUTES)
-        }
-        time = LocalTime.now().truncatedTo(ChronoUnit.MINUTES)
-        onDispose { context.unregisterReceiver(receiver) }
-    }
-    return time
-}
+        val timeReceiver = context.registerReceiverCompat(timeFilter) { time = currentMinute() }
+        time = currentMinute()
 
-@Composable
-private fun rememberWifiConnected(): Boolean {
-    val context = LocalContext.current
-    var connected by remember { mutableStateOf(false) }
-    DisposableEffect(context) {
+        val batteryReceiver = context.registerReceiverCompat(IntentFilter(Intent.ACTION_BATTERY_CHANGED)) {
+            it?.let(::updateBattery)
+        }
+
         val manager = context.getSystemService<ConnectivityManager>()!!
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                connected = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                wifi = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
             }
 
             override fun onLost(network: Network) {
-                connected = false
+                wifi = false
             }
         }
         manager.registerDefaultNetworkCallback(callback)
-        onDispose { manager.unregisterNetworkCallback(callback) }
+
+        return {
+            context.unregisterReceiver(timeReceiver)
+            context.unregisterReceiver(batteryReceiver)
+            manager.unregisterNetworkCallback(callback)
+        }
     }
-    return connected
+
+    private fun updateBattery(intent: Intent) {
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        battery = BatteryState(
+            percent = if (level >= 0 && scale > 0) level * 100 / scale else battery.percent,
+            charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL,
+        )
+    }
+
+    private fun currentMinute() = LocalTime.now().truncatedTo(ChronoUnit.MINUTES)
 }
 
-@Immutable
-private data class BatteryState(val percent: Int, val charging: Boolean)
-
 @Composable
-private fun rememberBattery(): BatteryState {
+private fun rememberDeviceStatus(): DeviceStatus {
     val context = LocalContext.current
-    var percent by remember { mutableIntStateOf(100) }
-    var charging by remember { mutableStateOf(false) }
-    DisposableEffect(context) {
-        fun update(intent: Intent?) {
-            val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            if (level >= 0 && scale > 0) percent = level * 100 / scale
-            val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-            charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-        }
-        val receiver = context.registerReceiverCompat(IntentFilter(Intent.ACTION_BATTERY_CHANGED)) { update(it) }
-        onDispose { context.unregisterReceiver(receiver) }
+    remember { DeviceStatus.refresh(context) }
+    DisposableEffect(Unit) {
+        DeviceStatus.acquire(context)
+        onDispose { DeviceStatus.release() }
     }
-    return BatteryState(percent, charging)
+    return DeviceStatus
 }
 
 private fun Context.hasLocationPermission(): Boolean =
