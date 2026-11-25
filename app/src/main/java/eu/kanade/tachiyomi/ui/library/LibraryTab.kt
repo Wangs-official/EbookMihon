@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastAll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
@@ -31,7 +30,6 @@ import eu.kanade.presentation.library.components.EinkLibraryContent
 import eu.kanade.presentation.library.components.LibrarySelectionActions
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
-import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
@@ -62,7 +60,6 @@ import tachiyomi.source.local.isLocal
 fun LibraryTab() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
-    val resultBus = LocalResultEventBus.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
@@ -230,12 +227,6 @@ fun LibraryTab() {
             state.selectionMode -> viewModel.clearSelection()
             state.searchQuery != null -> viewModel.search(null)
         }
-    }
-
-    LaunchedEffect(state.selectionMode, state.dialog) {
-        resultBus.sendResult(
-            result = ShowBottomNavEvent(!state.selectionMode && state.dialog !is LibraryViewModel.Dialog.SettingsSheet),
-        )
     }
 
     LaunchedEffect(state.isLoading) {

@@ -68,6 +68,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
@@ -87,8 +88,12 @@ import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.home.BottomNavHeight
+import eu.kanade.tachiyomi.ui.home.HomeBottomNav
+import eu.kanade.tachiyomi.ui.home.LocalTabNavigator
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.home.rememberTabNavigator
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -262,6 +267,7 @@ class MainActivity : BaseActivity() {
             }
 
             val navigator = rememberNavigator(HomeRoute)
+            val tabNavigator = rememberTabNavigator()
             val twoPaneStrategy = rememberTwoPaneSettingsSceneStrategy<NavKey>()
             val overlaySheetSceneStrategy = rememberOverlaySheetSceneStrategy<NavKey>()
             val resultEventBus = rememberResultEventBus()
@@ -271,6 +277,9 @@ class MainActivity : BaseActivity() {
 
             CompositionLocalProvider(
                 LocalNavigator provides navigator,
+                LocalTabNavigator provides tabNavigator,
+                // The bottom navigation sits outside the pages, which get the bus from their entry decorator
+                LocalResultEventBus provides resultEventBus,
                 LocalAssistContentManager provides assistContentManager,
                 LocalPageKeyDispatcher provides pageKeyDispatcher,
             ) {
@@ -294,6 +303,7 @@ class MainActivity : BaseActivity() {
                 }
 
                 val scaffoldInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)
+                val showBottomNav = currentRoute != OnboardingRoute
                 Scaffold(
                     topBar = {
                         AppStateBanners(
@@ -326,8 +336,17 @@ class MainActivity : BaseActivity() {
                             },
                             modifier = Modifier
                                 .padding(contentPadding)
-                                .consumeWindowInsets(contentPadding),
+                                .consumeWindowInsets(contentPadding)
+                                .padding(bottom = if (showBottomNav) BottomNavHeight else 0.dp),
                         )
+                        if (showBottomNav) {
+                            HomeBottomNav(
+                                tabNavigator = tabNavigator,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
+                            )
+                        }
 
                         // Draw navigation bar scrim when needed
                         if (remember { isNavigationBarNeedsScrim() }) {

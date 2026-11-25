@@ -23,12 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +58,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.DownloadQueueRoute
+import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
@@ -143,16 +142,19 @@ sealed interface TopLevelRoute : NavKey {
     }
 }
 
+/**
+ * The tabs, held above every page so the bottom navigation can stay on screen everywhere.
+ */
+val LocalTabNavigator = staticCompositionLocalOf<Navigator> { error("No tab navigator") }
+
+@Composable
+fun rememberTabNavigator(): Navigator = rememberNavigator(TopLevelRoute.Library)
+
 @Composable
 fun HomeScreen() {
-    val tabNavigator = rememberNavigator(TopLevelRoute.Library)
+    val tabNavigator = LocalTabNavigator.current
     val navigator = LocalNavigator.current
     val resultEventBus = LocalResultEventBus.current
-    var showBottomNav by rememberSaveable { mutableStateOf(true) }
-
-    ResultEffect<ShowBottomNavEvent> {
-        showBottomNav = it.visible
-    }
 
     Box(
         modifier = Modifier
@@ -162,8 +164,6 @@ fun HomeScreen() {
         val tabStateHolder = rememberSaveableStateHolder()
         NavigatorDisplay(
             navigator = tabNavigator,
-            // Keeps tab content clear of the floating navigation
-            modifier = Modifier.padding(bottom = if (showBottomNav) BottomNavHeight else 0.dp),
             entryDecorators = listOf(
                 remember(tabStateHolder) {
                     NavEntryDecorator { entry ->
@@ -200,14 +200,6 @@ fun HomeScreen() {
                 }
             },
         )
-        if (showBottomNav) {
-            BottomNav(
-                tabNavigator = tabNavigator,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
-            )
-        }
     }
 
     ResultEffect<TabEvent> {
@@ -236,10 +228,11 @@ fun HomeScreen() {
 }
 
 /**
- * The capsule holding the six tabs, the selected one filled.
+ * The capsule holding the six tabs, the selected one filled. Shown on every page: a tab tapped on another page
+ * goes back to the home page first.
  */
 @Composable
-private fun BottomNav(
+fun HomeBottomNav(
     tabNavigator: Navigator,
     modifier: Modifier = Modifier,
 ) {
@@ -265,6 +258,8 @@ private fun RowScope.BottomNavItem(
     tabNavigator: Navigator,
 ) {
     val resultEventBus = LocalResultEventBus.current
+    val navigator = LocalNavigator.current
+    val onHome = navigator.current == HomeRoute
     val selected = tabNavigator.current == tab
     val options = tab.options()
     val colors = MaterialTheme.colorScheme
@@ -281,10 +276,13 @@ private fun RowScope.BottomNavItem(
                 selected = selected,
                 role = Role.Tab,
                 onClick = {
-                    if (!selected) {
-                        tabNavigator.replaceAll(tab)
-                    } else {
-                        resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+                    when {
+                        !onHome -> {
+                            navigator.popToRoot()
+                            tabNavigator.replaceAll(tab)
+                        }
+                        !selected -> tabNavigator.replaceAll(tab)
+                        else -> resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
                     }
                 },
             ),
@@ -382,14 +380,13 @@ sealed interface TabEvent {
 @Suppress("ConstPropertyName")
 private const val TabFadeDuration = 200
 
-data class ShowBottomNavEvent(val visible: Boolean)
-
 data class TabOptions(
     val title: String,
     val icon: ImageVector,
 )
 
-private val BottomNavHeight = 92.dp
+/** The navigation's height plus its bottom margin, which pages leave free. */
+val BottomNavHeight = 92.dp
 
 private val spec = materialFadeThroughIn(
     initialScale = 1f,
