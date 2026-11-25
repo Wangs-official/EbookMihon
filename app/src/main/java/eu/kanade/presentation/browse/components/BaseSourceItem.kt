@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
 import tachiyomi.presentation.core.components.material.padding
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
 fun BaseSourceItem(
@@ -58,7 +57,7 @@ private val defaultContent: @Composable RowScope.(Source, String?) -> Unit = { s
         )
         if (sourceLangString != null) {
             Text(
-                modifier = Modifier.secondaryItemAlpha(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = sourceLangString,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

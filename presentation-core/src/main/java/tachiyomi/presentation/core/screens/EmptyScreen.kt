@@ -65,7 +65,7 @@ fun EmptyScreen(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
                 text = face,
-                modifier = Modifier.secondaryItemAlpha(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.displayMedium,
             )
         }
