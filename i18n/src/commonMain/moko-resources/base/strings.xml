@@ -1201,4 +1201,7 @@
     <string name="migration_matched">%1$s → %2$s · %3$d chapters matched</string>
     <string name="deep_link_title">Open link</string>
     <string name="deep_link_resolving">Finding the source and title for this link</string>
+    <string name="unlock_locked_title">%1$s is locked</string>
+    <string name="unlock_locked_summary">Unlock with your fingerprint, face or device password</string>
+    <string name="unlock_action">Unlock</string>
 </resources>

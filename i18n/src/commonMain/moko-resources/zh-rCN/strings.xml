@@ -1068,4 +1068,7 @@
     <string name="migration_matched">%1$s → %2$s · 已匹配 %3$d 话</string>
     <string name="deep_link_title">打开链接</string>
     <string name="deep_link_resolving">正在识别链接对应的来源与作品</string>
+    <string name="unlock_locked_title">%1$s 已锁定</string>
+    <string name="unlock_locked_summary">使用指纹、面容或设备密码解锁</string>
+    <string name="unlock_action">解锁</string>
 </resources>
