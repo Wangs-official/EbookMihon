@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.presentation.manga.components.LocalGreyCovers
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
 import eu.kanade.presentation.theme.colorscheme.EinkColorScheme
@@ -51,6 +52,8 @@ fun TachiyomiTheme(
         .collectAsState(einkPreferences.isUiAnimationsDisabled())
     val pagedLists by remember { einkPreferences.pagedListsChanges() }
         .collectAsState(einkPreferences.isPagedLists())
+    val einkMode by remember { einkPreferences.einkMode.changes() }
+        .collectAsState(einkPreferences.einkMode.get())
     BaseTachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
@@ -60,13 +63,18 @@ fun TachiyomiTheme(
         if (animationsDisabled) {
             CompositionLocalProvider(
                 LocalPagedScrolling provides pagedLists,
+                LocalGreyCovers provides einkMode,
                 LocalUiAnimationsEnabled provides false,
                 LocalViewConfiguration provides NoFlingViewConfiguration(LocalViewConfiguration.current),
                 LocalOverscrollFactory provides null,
                 content = content,
             )
         } else {
-            CompositionLocalProvider(LocalPagedScrolling provides pagedLists, content = content)
+            CompositionLocalProvider(
+                LocalPagedScrolling provides pagedLists,
+                LocalGreyCovers provides einkMode,
+                content = content,
+            )
         }
     }
 }

@@ -51,6 +51,7 @@ import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.components.EinkTitleRow
 import eu.kanade.presentation.manga.DownloadAction
+import eu.kanade.presentation.manga.components.coverColorFilter
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label
@@ -497,6 +498,7 @@ private fun CoverCard(
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                colorFilter = coverColorFilter(),
                 modifier = Modifier
                     .fillMaxSize()
                     .background(colors.secondaryContainer)

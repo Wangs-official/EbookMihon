@@ -4,9 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -47,8 +50,19 @@ enum class MangaCover(val ratio: Float) {
                     },
                 ),
             contentScale = ContentScale.Crop,
+            colorFilter = coverColorFilter(),
         )
     }
 }
+
+/**
+ * True to draw covers in grey, as on e-ink. Filtered while drawing, so it costs no decoding or memory.
+ */
+val LocalGreyCovers = staticCompositionLocalOf { false }
+
+@Composable
+fun coverColorFilter(): ColorFilter? = if (LocalGreyCovers.current) GreyFilter else null
+
+private val GreyFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 private val CoverPlaceholderColor = Color(0x1F888888)
