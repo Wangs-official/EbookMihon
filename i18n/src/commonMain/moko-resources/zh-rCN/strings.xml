@@ -1027,4 +1027,7 @@
     <string name="stats_titles_unit">部</string>
     <string name="stats_chapters_total">共 %1$d 话</string>
     <string name="stats_tracker_summary">已追踪 %1$d 部 · %2$d 个服务</string>
+    <string name="action_move_up">上移</string>
+    <string name="action_move_down">下移</string>
+    <string name="category_edit_hint">在“编辑”中可重命名、调整顺序或删除分类</string>
 </resources>

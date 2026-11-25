@@ -1160,4 +1160,7 @@
     <string name="stats_titles_unit">titles</string>
     <string name="stats_chapters_total">%1$d in total</string>
     <string name="stats_tracker_summary">%1$d tracked · %2$d services</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="category_edit_hint">Rename, reorder or delete a category from Edit</string>
 </resources>
