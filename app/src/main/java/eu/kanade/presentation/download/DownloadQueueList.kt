@@ -1,7 +1,8 @@
 package eu.kanade.presentation.download
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
@@ -9,16 +10,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,14 +37,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.model.Page
@@ -59,6 +67,8 @@ import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -310,7 +320,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     modifier: Modifier = Modifier,
 ) {
     val progress by remember(download) { download.pagesProgressFlow() }.collectAsState(null)
-    val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
+    val colors = MaterialTheme.colorScheme
 
     Surface(
         modifier = modifier,
@@ -318,48 +328,61 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
         shadowElevation = listItemElevation(isDragging),
     ) {
         Row(
-            modifier = Modifier.padding(
-                start = MaterialTheme.padding.small,
-                end = MaterialTheme.padding.extraSmall,
-            ),
+            modifier = Modifier
+                .heightIn(min = 76.dp)
+                .drawBehind {
+                    drawLine(colors.onSurface, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+                }
+                .padding(start = 32.dp, end = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DragHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped)
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = MaterialTheme.padding.small),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
-                    Text(
-                        text = download.manga.title,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    progress?.let {
-                        Text(
-                            text = "${it.downloadedPages}/${it.pageCount}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
+                Text(
+                    text = download.manga.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                )
                 Text(
                     text = download.chapter.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 12.sp,
+                    color = colors.onSurfaceVariant,
                 )
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
+                Box(
                     modifier = Modifier
+                        .padding(top = 6.dp)
                         .fillMaxWidth()
-                        .padding(top = MaterialTheme.padding.extraSmall),
-                )
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .border(EinkStrokeWidth, colors.onSurface, RoundedCornerShape(4.dp)),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(progress?.fraction ?: 0f)
+                            .background(colors.onSurface),
+                    )
+                }
             }
+            Text(
+                text =
+                progress?.let { "${it.downloadedPages} / ${it.pageCount}" }
+                    ?: stringResource(MR.strings.ext_pending),
+                fontSize = 13.sp,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.widthIn(min = 54.dp),
+            )
             DownloadQueueItemMenu(
                 canMoveToTop = canMoveToTop,
                 canMoveToBottom = canMoveToBottom,
@@ -398,12 +421,12 @@ private fun DownloadQueueItemMenu(
     var expanded by remember { mutableStateOf(false) }
     val closeMenu = { expanded = false }
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                imageVector = MaterialSymbols.Rounded.MoreVert,
-                contentDescription = stringResource(MR.strings.action_menu),
-            )
-        }
+        EinkIconButton(
+            icon = MaterialSymbols.Rounded.MoreVert,
+            contentDescription = stringResource(MR.strings.action_menu),
+            onClick = { expanded = true },
+            small = true,
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
             if (canMoveToTop) {
                 DropdownMenuItem(
@@ -455,17 +478,14 @@ private fun DownloadQueueItemMenu(
     }
 }
 
-// A neutral lifted surface while dragged, rather than Material's tertiaryContainer list tint
+// A flat fill marks the dragged row, as e-ink has no shadows
 @Composable
 private fun listItemContainerColor(isDragging: Boolean): Color {
-    return if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.background
+    return if (isDragging) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background
 }
 
-@Composable
-private fun listItemElevation(isDragging: Boolean): Dp {
-    val elevation = ListItemDefaults.elevation()
-    return if (isDragging) elevation.draggedElevation else elevation.elevation
-}
+@Suppress("UNUSED_PARAMETER")
+private fun listItemElevation(isDragging: Boolean): Dp = 0.dp
 
 private class PagesProgress(
     val pageCount: Int,
