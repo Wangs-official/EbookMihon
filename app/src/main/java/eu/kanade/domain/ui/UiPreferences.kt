@@ -60,6 +60,9 @@ class UiPreferences(
         StatusIndicatorStyle.RING,
     )
 
+    /** Whether a title's chapters show as a grid of numbers instead of a list. */
+    val mangaChapterGrid: Preference<Boolean> = preferenceStore.getBoolean("manga_chapter_grid", false)
+
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)

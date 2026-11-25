@@ -1049,4 +1049,16 @@
     <string name="ext_details_open_store">仓库</string>
     <string name="ext_details_sources">来源</string>
     <string name="migration_start">开始迁移</string>
+    <string name="manga_chapter_display">章节显示</string>
+    <string name="manga_chapter_display_list">列表</string>
+    <string name="manga_chapter_display_grid">块</string>
+    <string name="manga_selected_count">已选 %1$d 话</string>
+    <string name="manga_continue_reading">继续阅读</string>
+    <string name="manga_start_reading">开始阅读</string>
+    <string name="manga_update_interval">更新间隔</string>
+    <string name="manga_chapters_read">已读 %1$d</string>
+    <string name="manga_chapters_downloaded">已下载 %1$d</string>
+    <string name="manga_chapter_count">%1$d 话</string>
+    <string name="manga_next_update">约 %1$s后更新</string>
+    <string name="chapter_new_badge">新</string>
 </resources>

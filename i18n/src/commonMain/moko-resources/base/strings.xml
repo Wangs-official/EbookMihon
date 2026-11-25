@@ -1182,4 +1182,16 @@
     <string name="ext_details_open_store">Repository</string>
     <string name="ext_details_sources">Sources</string>
     <string name="migration_start">Start migrating</string>
+    <string name="manga_chapter_display">Chapter display</string>
+    <string name="manga_chapter_display_list">List</string>
+    <string name="manga_chapter_display_grid">Grid</string>
+    <string name="manga_selected_count">%1$d selected</string>
+    <string name="manga_continue_reading">Continue reading</string>
+    <string name="manga_start_reading">Start reading</string>
+    <string name="manga_update_interval">Update interval</string>
+    <string name="manga_chapters_read">%1$d read</string>
+    <string name="manga_chapters_downloaded">%1$d downloaded</string>
+    <string name="manga_chapter_count">%1$d chapters</string>
+    <string name="manga_next_update">Next update in about %1$s</string>
+    <string name="chapter_new_badge">New</string>
 </resources>
