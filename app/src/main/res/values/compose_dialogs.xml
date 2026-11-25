@@ -8,6 +8,7 @@
     <!-- androidx.compose.ui Dialog -->
     <style name="DialogWindowTheme">
         <item name="android:windowClipToOutline">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowAnimationStyle">@null</item>
@@ -15,7 +16,8 @@
 
     <style name="FloatingDialogWindowTheme">
         <item name="android:windowClipToOutline">false</item>
-        <item name="android:backgroundDimEnabled">true</item>
+        <!-- A dimmed backdrop is a grey wash on e-ink: dialogs are outlined instead -->
+        <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowAnimationStyle">@null</item>
