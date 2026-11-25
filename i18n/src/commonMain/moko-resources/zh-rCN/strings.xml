@@ -1030,4 +1030,5 @@
     <string name="action_move_up">上移</string>
     <string name="action_move_down">下移</string>
     <string name="category_edit_hint">在“编辑”中可重命名、调整顺序或删除分类</string>
+    <string name="about_based_on">基于 Mihon 修改，遵循 Apache License 2.0</string>
 </resources>

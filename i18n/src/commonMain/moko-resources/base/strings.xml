@@ -1163,4 +1163,5 @@
     <string name="action_move_up">Move up</string>
     <string name="action_move_down">Move down</string>
     <string name="category_edit_hint">Rename, reorder or delete a category from Edit</string>
+    <string name="about_based_on">Based on Mihon, under the Apache License 2.0</string>
 </resources>

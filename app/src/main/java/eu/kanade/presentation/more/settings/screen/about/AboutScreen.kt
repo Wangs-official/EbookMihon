@@ -2,14 +2,13 @@ package eu.kanade.presentation.more.settings.screen.about
 
 import android.content.Context
 import android.text.format.DateFormat
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.LogoHeader
@@ -92,19 +92,12 @@ fun AboutScreen() {
         ) {
             item {
                 LogoHeader(
-                    iconPadding = PaddingValues(vertical = 56.dp),
-                )
-            }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.version),
                     // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
                     // Date/time prefs only change in Appearance, which recreates this screen on return.
-                    subtitle = remember(is24HourSystem) {
+                    version = remember(is24HourSystem) {
                         getVersionName(buildTime = getFormattedBuildTime(context))
                     },
-                    onPreferenceClick = {
+                    onClick = {
                         val deviceInfo = crashLogUtil.getDebugInfo()
                         context.copyToClipboard("Debug information", deviceInfo)
                     },
@@ -116,7 +109,7 @@ fun AboutScreen() {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
+                            if (isCheckingUpdates) {
                                 EinkLoadingIndicator(
                                     modifier = Modifier.size(28.dp),
                                 )
@@ -172,6 +165,14 @@ fun AboutScreen() {
                 )
             }
 
+            item {
+                Text(
+                    text = stringResource(MR.strings.about_based_on),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 14.dp),
+                )
+            }
             item {
                 Row(
                     modifier = Modifier
