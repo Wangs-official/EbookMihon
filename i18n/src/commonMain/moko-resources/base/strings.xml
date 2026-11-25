@@ -1178,4 +1178,7 @@
     <string name="track_date_remove">Remove date</string>
     <string name="upcoming_day_count">%1$d titles</string>
     <string name="upcoming_month_pattern">MMMM yyyy</string>
+    <string name="ext_details_version">Version %1$s</string>
+    <string name="ext_details_open_store">Repository</string>
+    <string name="ext_details_sources">Sources</string>
 </resources>

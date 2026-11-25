@@ -15,16 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,13 +25,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.extension.interactor.ExtensionSourceItem
 import eu.kanade.presentation.browse.components.ExtensionIcon
@@ -59,9 +51,16 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.eink.EinkGroupHeader
+import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.EinkNavRow
+import tachiyomi.presentation.core.components.eink.EinkPillButton
+import tachiyomi.presentation.core.components.eink.EinkSwitch
+import tachiyomi.presentation.core.components.eink.EinkSwitchRow
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.TitleFontFamily
 
 @Composable
 fun ExtensionDetailsScreen(
@@ -207,11 +206,8 @@ private fun DetailsHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(
-                    top = MaterialTheme.padding.medium,
-                    bottom = MaterialTheme.padding.small,
-                )
+                .padding(horizontal = 32.dp)
+                .padding(top = 24.dp, bottom = 8.dp)
                 .clickable {
                     val extDebugInfo = buildString {
                         append(
@@ -242,40 +238,37 @@ private fun DetailsHeader(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ExtensionIcon(
-                modifier = Modifier
-                    .size(112.dp),
+                modifier = Modifier.size(84.dp),
                 extension = extension,
                 density = DisplayMetrics.DENSITY_XXXHIGH,
             )
 
             Text(
                 text = extension.name,
-                style = MaterialTheme.typography.headlineSmall,
+                fontFamily = TitleFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+
+            Text(
+                text = listOfNotNull(
+                    stringResource(MR.strings.ext_details_version, extension.versionName),
+                    LocaleHelper.getSourceDisplayName(extension.lang, context),
+                    extension.store?.name,
+                ).joinToString(" · "),
+                textAlign = TextAlign.Center,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Text(
                 text = extension.pkgName,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
+                fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            extension.store?.let { store ->
-                Text(
-                    text = store.name,
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(enabled = onClickStore != null) { onClickStore?.invoke() }
-                        .padding(
-                            horizontal = MaterialTheme.padding.extraSmall,
-                            vertical = MaterialTheme.padding.extraSmall / 2,
-                        ),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
 
             if ((extension as? Extension.Loaded)?.isShared == false) {
                 ExtensionPill(
@@ -286,131 +279,49 @@ private fun DetailsHeader(
         }
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
-                ),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            InfoText(
-                modifier = Modifier.weight(1f),
-                primaryText = extension.versionName,
-                secondaryText = stringResource(MR.strings.ext_info_version),
+            EinkPillButton(
+                text = stringResource(MR.strings.ext_uninstall),
+                onClick = onClickUninstall,
+                height = 44.dp,
             )
-
-            InfoDivider()
-
-            InfoText(
-                modifier = Modifier.weight(1f),
-                primaryText = LocaleHelper.getSourceDisplayName(extension.lang, context),
-                secondaryText = stringResource(MR.strings.ext_info_language),
-            )
-
-            if (contentWarning != null) {
-                InfoDivider()
-
-                InfoText(
-                    modifier = Modifier.weight(1f),
-                    primaryText = stringResource(contentWarning.title),
-                    primaryTextColor = contentWarning.color,
-                    secondaryText = stringResource(MR.strings.ext_info_warning),
-                    onClick = onClickContentWarning,
+            if (onClickAppInfo != null) {
+                EinkPillButton(
+                    text = stringResource(MR.strings.ext_app_info),
+                    onClick = onClickAppInfo,
+                    height = 44.dp,
+                )
+            }
+            if (onClickStore != null) {
+                EinkPillButton(
+                    text = stringResource(MR.strings.ext_details_open_store),
+                    onClick = onClickStore,
+                    height = 44.dp,
                 )
             }
         }
 
-        Row(
-            modifier = Modifier
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(top = MaterialTheme.padding.small),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
-        ) {
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                onClick = onClickUninstall,
-            ) {
-                Text(stringResource(MR.strings.ext_uninstall))
+        Column(modifier = Modifier.padding(horizontal = 32.dp)) {
+            EinkSwitchRow(
+                title = stringResource(MR.strings.pref_incognito_mode),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
+                icon = MaterialSymbols.Rounded.Eyeglasses2,
+                checked = extIncognitoMode,
+                onCheckedChange = onExtIncognitoChange,
+            )
+            if (contentWarning != null) {
+                EinkGroupHeader(stringResource(MR.strings.ext_info_warning), Modifier.padding(top = 8.dp))
+                EinkNavRow(
+                    title = stringResource(contentWarning.title),
+                    onClick = onClickContentWarning,
+                    minHeight = 50.dp,
+                )
             }
-
-            if (onClickAppInfo != null) {
-                Button(
-                    modifier = Modifier.weight(1f),
-                    onClick = onClickAppInfo,
-                ) {
-                    Text(stringResource(MR.strings.ext_app_info))
-                }
-            }
+            EinkGroupHeader(stringResource(MR.strings.ext_details_sources), Modifier.padding(top = 8.dp))
         }
-
-        TextPreferenceWidget(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
-            title = stringResource(MR.strings.pref_incognito_mode),
-            subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
-            icon = MaterialSymbols.Rounded.Eyeglasses2,
-            widget = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Switch(
-                        checked = extIncognitoMode,
-                        onCheckedChange = onExtIncognitoChange,
-                        modifier = Modifier.padding(start = TrailingWidgetBuffer),
-                    )
-                }
-            },
-        )
-
-        HorizontalDivider()
     }
-}
-
-@Composable
-private fun InfoText(
-    primaryText: String,
-    secondaryText: String,
-    modifier: Modifier = Modifier,
-    primaryTextColor: Color = Color.Unspecified,
-    onClick: (() -> Unit)? = null,
-) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable(interactionSource = null, indication = null, onClick = onClick)
-    } else {
-        Modifier
-    }
-
-    Column(
-        modifier = modifier.then(clickableModifier),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = primaryText,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleSmall,
-            color = primaryTextColor,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        Text(
-            text = secondaryText + if (onClick != null) " ⓘ" else "",
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-        )
-    }
-}
-
-@Composable
-private fun InfoDivider() {
-    VerticalDivider(
-        modifier = Modifier
-            .padding(horizontal = MaterialTheme.padding.small)
-            .height(24.dp),
-    )
 }
 
 @Composable
@@ -434,16 +345,15 @@ private fun SourceSwitchPreference(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (source.source is ConfigurableSource) {
-                    IconButton(onClick = { onClickSourcePreferences(source.source.id) }) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Settings,
-                            contentDescription = stringResource(MR.strings.label_settings),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    EinkIconButton(
+                        icon = MaterialSymbols.Rounded.Settings,
+                        contentDescription = stringResource(MR.strings.label_settings),
+                        onClick = { onClickSourcePreferences(source.source.id) },
+                        small = true,
+                    )
                 }
 
-                Switch(
+                EinkSwitch(
                     checked = source.enabled,
                     onCheckedChange = null,
                     modifier = Modifier.padding(start = TrailingWidgetBuffer),
