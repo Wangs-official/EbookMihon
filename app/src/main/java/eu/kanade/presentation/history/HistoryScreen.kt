@@ -116,7 +116,6 @@ private fun HistoryScreenContent(
     }
 
     FastScrollLazyColumn(
-        pagerBar = true,
         contentPadding = contentPadding,
     ) {
         items(
