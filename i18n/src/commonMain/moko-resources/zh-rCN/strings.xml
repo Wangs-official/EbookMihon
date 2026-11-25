@@ -1037,4 +1037,10 @@
     <string name="track_other_services">其他服务</string>
     <string name="track_not_linked">未绑定</string>
     <string name="track_not_set">未设置</string>
+    <string name="track_chapter_read_to">已读至第几话</string>
+    <string name="track_chapter_minus_one">减 1</string>
+    <string name="track_chapter_plus_one">加 1</string>
+    <string name="track_chapter_latest">设为最新</string>
+    <string name="track_date_today">今天</string>
+    <string name="track_date_remove">移除日期</string>
 </resources>

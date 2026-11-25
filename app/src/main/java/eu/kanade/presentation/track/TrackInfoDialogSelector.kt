@@ -1,45 +1,55 @@
 package eu.kanade.presentation.track
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
-import tachiyomi.presentation.core.components.WheelNumberPicker
-import tachiyomi.presentation.core.components.WheelTextPicker
-import tachiyomi.presentation.core.components.material.AlertDialogContent
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.eink.EinkPillButton
+import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.TitleFontFamily
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 fun TrackStatusSelector(
@@ -52,43 +62,26 @@ fun TrackStatusSelector(
     BaseSelector(
         title = stringResource(MR.strings.status),
         content = {
-            val state = rememberLazyListState()
-            ScrollbarLazyColumn(state = state) {
+            FastScrollLazyColumn(pagerBar = true) {
                 selections.forEach { (key, value) ->
-                    val isSelected = selection == key
                     item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .selectable(
-                                    selected = isSelected,
-                                    onClick = { onSelectionChange(key) },
-                                )
-                                .fillMaxWidth()
-                                .minimumInteractiveComponentSize(),
-                        ) {
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = null,
-                            )
-                            Text(
-                                text = value?.let { stringResource(it) } ?: "",
-                                style = MaterialTheme.typography.bodyLarge.merge(),
-                                modifier = Modifier.padding(start = 24.dp),
-                            )
-                        }
+                        RadioRow(
+                            text = value?.let { stringResource(it) } ?: "",
+                            selected = selection == key,
+                            onClick = { onSelectionChange(key) },
+                        )
                     }
                 }
             }
-            if (state.canScrollBackward) HorizontalDivider(modifier = Modifier.align(Alignment.TopCenter))
-            if (state.canScrollForward) HorizontalDivider(modifier = Modifier.align(Alignment.BottomCenter))
         },
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
     )
 }
 
+/**
+ * A number field with step buttons instead of a wheel, which only works by scrolling.
+ */
 @Composable
 fun TrackChapterSelector(
     selection: Int,
@@ -97,15 +90,51 @@ fun TrackChapterSelector(
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    val values = remember(range) { range.toList() }
+    val min = values.firstOrNull() ?: 0
+    val max = values.lastOrNull() ?: 0
+    var text by remember(selection) { mutableStateOf(selection.toString()) }
+    fun set(value: Int) {
+        val clamped = value.coerceIn(min, max)
+        text = clamped.toString()
+        onSelectionChange(clamped)
+    }
     BaseSelector(
         title = stringResource(MR.strings.chapters),
         content = {
-            WheelNumberPicker(
-                items = range.toList(),
-                modifier = Modifier.align(Alignment.Center),
-                startIndex = selection,
-                onSelectionChanged = { onSelectionChange(it) },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { value ->
+                        text = value.filter(Char::isDigit).take(6)
+                        text.toIntOrNull()?.let { onSelectionChange(it.coerceIn(min, max)) }
+                    },
+                    label = { Text(stringResource(MR.strings.track_chapter_read_to)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val current = text.toIntOrNull() ?: selection
+                    EinkPillButton(
+                        text = stringResource(MR.strings.track_chapter_minus_one),
+                        onClick = { set(current - 1) },
+                        enabled = current > min,
+                        height = 44.dp,
+                    )
+                    EinkPillButton(
+                        text = stringResource(MR.strings.track_chapter_plus_one),
+                        onClick = { set(current + 1) },
+                        enabled = current < max,
+                        height = 44.dp,
+                    )
+                    EinkPillButton(
+                        text = stringResource(MR.strings.track_chapter_latest),
+                        onClick = { set(max) },
+                        height = 44.dp,
+                    )
+                }
+            }
         },
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
@@ -123,18 +152,24 @@ fun TrackScoreSelector(
     BaseSelector(
         title = stringResource(MR.strings.score),
         content = {
-            WheelTextPicker(
-                items = selections,
-                modifier = Modifier.align(Alignment.Center),
-                startIndex = selections.indexOf(selection).takeIf { it > 0 } ?: (selections.size / 2),
-                onSelectionChanged = { onSelectionChange(selections[it]) },
-            )
+            FastScrollLazyColumn(pagerBar = true) {
+                items(selections) { score ->
+                    RadioRow(
+                        text = score,
+                        selected = score == selection,
+                        onClick = { onSelectionChange(score) },
+                    )
+                }
+            }
         },
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
     )
 }
 
+/**
+ * The date is typed rather than picked from a calendar, whose months change by swiping.
+ */
 @Composable
 fun TrackDateSelector(
     title: String,
@@ -147,78 +182,127 @@ fun TrackDateSelector(
     val pickerState = rememberDatePickerState(
         initialSelectedDateMillis = initialSelectedDateMillis,
         selectableDates = selectableDates,
+        initialDisplayMode = DisplayMode.Input,
     )
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        title = { Text(text = title) },
+    BaseSelector(
+        title = title,
         content = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 DatePicker(
                     state = pickerState,
                     title = null,
                     headline = null,
                     showModeToggle = false,
                 )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val today = remember {
+                        LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                    }
+                    EinkPillButton(
+                        text = stringResource(MR.strings.track_date_today),
+                        onClick = { pickerState.selectedDateMillis = today },
+                        enabled = selectableDates.isSelectableDate(today),
+                        height = 44.dp,
+                    )
                     if (onRemove != null) {
-                        TextButton(onClick = onRemove) {
-                            Text(text = stringResource(MR.strings.action_remove))
-                        }
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                    TextButton(onClick = onDismissRequest) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                    TextButton(onClick = { onConfirm(pickerState.selectedDateMillis!!) }) {
-                        Text(text = stringResource(MR.strings.action_ok))
+                        EinkPillButton(
+                            text = stringResource(MR.strings.track_date_remove),
+                            onClick = onRemove,
+                            height = 44.dp,
+                        )
                     }
                 }
             }
         },
+        canConfirm = pickerState.selectedDateMillis != null,
+        onConfirm = { pickerState.selectedDateMillis?.let(onConfirm) },
+        onDismissRequest = onDismissRequest,
     )
 }
 
+@Composable
+private fun RadioRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 50.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .border(EinkStrokeWidth, colors.onSurface, CircleShape)
+                    .padding(4.dp),
+            ) {
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colors.onSurface, CircleShape),
+                    )
+                }
+            }
+            Text(
+                text = text,
+                fontSize = 15.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
+        }
+        HorizontalDivider(thickness = 1.dp, color = colors.onSurface)
+    }
+}
+
+/**
+ * A page with a serif title over its content and a confirm pill at the bottom, shown in the tracking sheet.
+ */
 @Composable
 private fun BaseSelector(
     title: String,
     content: @Composable BoxScope.() -> Unit,
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
-    thirdButton: @Composable (RowScope.() -> Unit)? = null,
+    canConfirm: Boolean = true,
 ) {
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        title = { Text(text = title) },
-        text = {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                content = content,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = title,
+            fontFamily = TitleFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false),
+            content = content,
+        )
+        Row(
+            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            EinkPillButton(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+                modifier = Modifier.weight(1f),
             )
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-            ) {
-                if (thirdButton != null) {
-                    thirdButton()
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                TextButton(onClick = onConfirm) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            }
-        },
-    )
+            EinkPillButton(
+                text = stringResource(MR.strings.action_ok),
+                onClick = onConfirm,
+                primary = true,
+                enabled = canConfirm,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
 }
 
 @PreviewLightDark
