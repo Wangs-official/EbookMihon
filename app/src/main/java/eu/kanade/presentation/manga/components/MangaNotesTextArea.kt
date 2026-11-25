@@ -1,6 +1,7 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +53,7 @@ import mihon.icons.materialsymbols.rounded.FormatItalic
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.FormatUnderlined
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.seconds
@@ -93,7 +96,7 @@ fun MangaNotesTextArea(
 
     Column(
         modifier = modifier
-            .padding(horizontal = MaterialTheme.padding.small)
+            .padding(start = 32.dp, end = 32.dp, top = 12.dp)
             .fillMaxSize(),
     ) {
         RichTextEditor(
@@ -113,6 +116,7 @@ fun MangaNotesTextArea(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .border(EinkStrokeWidth, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(14.dp))
                 .focusRequester(focusRequester),
         )
         Row(
