@@ -79,6 +79,7 @@ import tachiyomi.presentation.core.components.eink.EinkNavRow
 import tachiyomi.presentation.core.components.eink.EinkPagerBar
 import tachiyomi.presentation.core.components.eink.EinkPillButton
 import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
+import tachiyomi.presentation.core.components.eink.pageSwipe
 import tachiyomi.presentation.core.components.eink.rememberPagination
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -235,7 +236,11 @@ fun EinkLibraryContent(
             }
 
             if (paged) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pageSwipe { forward -> if (forward) pagination.next() else pagination.previous() },
+                ) {
                     rowsOfItems.forEach { ItemRow(it) }
                     Spacer(Modifier.weight(1f))
                     if (!selecting) {

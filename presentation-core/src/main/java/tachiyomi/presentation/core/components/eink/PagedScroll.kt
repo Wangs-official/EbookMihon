@@ -1,7 +1,7 @@
 package tachiyomi.presentation.core.components.eink
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -136,7 +137,6 @@ fun Modifier.pagedScroll(scroller: PageScroller): Modifier {
     if (!LocalPagedScrolling.current) return this
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(scroller)
-    val threshold = with(LocalDensity.current) { SwipeThreshold.toPx() }
 
     LocalPageKeyDispatcher.current?.let { dispatcher ->
         DisposableEffect(dispatcher) {
@@ -148,12 +148,25 @@ fun Modifier.pagedScroll(scroller: PageScroller): Modifier {
         }
     }
 
+    return pageSwipe { forward -> scope.launch { current.page(forward) } }
+}
+
+/**
+ * Turns a swipe in either direction into a page turn, like an e-reader: up or left for the next page, down or
+ * right for the previous one.
+ */
+@Composable
+fun Modifier.pageSwipe(onPage: (forward: Boolean) -> Unit): Modifier {
+    val current by rememberUpdatedState(onPage)
+    val threshold = with(LocalDensity.current) { SwipeThreshold.toPx() }
     return this.pointerInput(Unit) {
-        var total = 0f
-        detectVerticalDragGestures(
-            onDragStart = { total = 0f },
+        var total = Offset.Zero
+        detectDragGestures(
+            onDragStart = { total = Offset.Zero },
             onDragEnd = {
-                if (abs(total) > threshold) scope.launch { current.page(forward = total < 0) }
+                val vertical = abs(total.y) >= abs(total.x)
+                val distance = if (vertical) total.y else total.x
+                if (abs(distance) > threshold) current(distance < 0)
             },
         ) { change, dragAmount ->
             change.consume()
