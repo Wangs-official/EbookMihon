@@ -60,10 +60,6 @@ class UiPreferences(
         StatusIndicatorStyle.RING,
     )
 
-    val statusShowWifi: Preference<Boolean> = preferenceStore.getBoolean("status_show_wifi", true)
-
-    val statusShowBattery: Preference<Boolean> = preferenceStore.getBoolean("status_show_battery", true)
-
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)

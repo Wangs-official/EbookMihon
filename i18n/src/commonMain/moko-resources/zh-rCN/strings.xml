@@ -1003,8 +1003,11 @@
     <string name="pref_status_style_single">单排</string>
     <string name="pref_status_style_two_rows">两排</string>
     <string name="pref_status_style_ring">环形</string>
-    <string name="status_menu_battery">显示电量</string>
-    <string name="status_menu_wifi">显示 WLAN</string>
+    <string name="status_menu_battery">电量</string>
+    <string name="status_menu_wifi">WLAN</string>
+    <string name="status_battery_charging">%1$d%%，充电中</string>
+    <string name="status_wifi_off">未连接</string>
+    <string name="status_wifi_name_unknown">已连接，点按显示名称</string>
     <string name="status_menu_exit">退出应用</string>
     <string name="library_settings">书架设置</string>
     <string name="filter_any">不限</string>

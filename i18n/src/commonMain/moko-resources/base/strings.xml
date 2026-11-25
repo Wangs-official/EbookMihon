@@ -1136,8 +1136,11 @@
     <string name="pref_status_style_single">Single row</string>
     <string name="pref_status_style_two_rows">Two rows</string>
     <string name="pref_status_style_ring">Ring</string>
-    <string name="status_menu_battery">Show battery</string>
-    <string name="status_menu_wifi">Show Wi-Fi</string>
+    <string name="status_menu_battery">Battery</string>
+    <string name="status_menu_wifi">Wi-Fi</string>
+    <string name="status_battery_charging">%1$d%%, charging</string>
+    <string name="status_wifi_off">Not connected</string>
+    <string name="status_wifi_name_unknown">Connected, tap to show its name</string>
     <string name="status_menu_exit">Exit app</string>
     <string name="library_settings">Library settings</string>
     <string name="filter_any">Any</string>
