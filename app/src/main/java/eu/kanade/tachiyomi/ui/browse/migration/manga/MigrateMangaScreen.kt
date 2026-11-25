@@ -2,20 +2,17 @@ package eu.kanade.tachiyomi.ui.browse.migration.manga
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.components.AppBar
@@ -25,17 +22,15 @@ import kotlinx.coroutines.flow.collectLatest
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationConfigRoute
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.eink.EinkPillButton
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.selectedBackground
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 @Composable
 fun MigrateMangaScreen(sourceId: Long) {
@@ -71,23 +66,25 @@ fun MigrateMangaScreen(sourceId: Long) {
                 scrollBehavior = scrollBehavior,
             )
         },
-        floatingActionButton = {
-            SmallExtendedFloatingActionButton(
-                text = { Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText)) },
-                icon = {
-                    Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
-                },
-                onClick = {
-                    val selection = state.selection
-                    viewModel.clearSelection()
-                    navigator.push(MigrationConfigRoute(selection))
-                },
-                expanded = lazyListState.shouldExpandFAB(),
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = state.selectionMode,
-                    alignment = Alignment.BottomEnd,
-                ),
-            )
+        bottomBar = {
+            if (state.selectionMode) {
+                EinkPillButton(
+                    text = pluralStringResource(
+                        MR.plurals.migrate_selected,
+                        state.selection.size,
+                        state.selection.size,
+                    ),
+                    onClick = {
+                        val selection = state.selection
+                        viewModel.clearSelection()
+                        navigator.push(MigrationConfigRoute(selection))
+                    },
+                    primary = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp, vertical = 12.dp),
+                )
+            }
         },
     ) { contentPadding ->
         if (state.isEmpty) {

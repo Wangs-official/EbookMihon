@@ -114,4 +114,8 @@
         <item quantity="one">%1$d update failed</item>
         <item quantity="other">%1$d updates failed</item>
     </plurals>
+    <plurals name="migrate_selected">
+        <item quantity="one">Migrate %d selected</item>
+        <item quantity="other">Migrate %d selected</item>
+    </plurals>
 </resources>

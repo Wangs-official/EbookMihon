@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +32,7 @@ import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
+import tachiyomi.presentation.core.components.eink.EinkIconButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
@@ -41,7 +40,6 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
 fun MigrateSourceScreen(
@@ -102,29 +100,33 @@ private fun MigrateSourceList(
                     style = MaterialTheme.typography.header,
                 )
 
-                IconButton(onClick = onToggleSortingMode) {
-                    when (sortingMode) {
-                        SetMigrateSorting.Mode.ALPHABETICAL -> Icon(
-                            MaterialSymbols.Rounded.SortByAlpha,
-                            contentDescription = stringResource(MR.strings.action_sort_alpha),
-                        )
-                        SetMigrateSorting.Mode.TOTAL -> Icon(
-                            MaterialSymbols.Rounded.Numbers,
-                            contentDescription = stringResource(MR.strings.action_sort_count),
-                        )
-                    }
+                when (sortingMode) {
+                    SetMigrateSorting.Mode.ALPHABETICAL -> EinkIconButton(
+                        icon = MaterialSymbols.Rounded.SortByAlpha,
+                        contentDescription = stringResource(MR.strings.action_sort_alpha),
+                        onClick = onToggleSortingMode,
+                        small = true,
+                    )
+                    SetMigrateSorting.Mode.TOTAL -> EinkIconButton(
+                        icon = MaterialSymbols.Rounded.Numbers,
+                        contentDescription = stringResource(MR.strings.action_sort_count),
+                        onClick = onToggleSortingMode,
+                        small = true,
+                    )
                 }
-                IconButton(onClick = onToggleSortingDirection) {
-                    when (sortingDirection) {
-                        SetMigrateSorting.Direction.ASCENDING -> Icon(
-                            MaterialSymbols.Rounded.ArrowUpward,
-                            contentDescription = stringResource(MR.strings.action_asc),
-                        )
-                        SetMigrateSorting.Direction.DESCENDING -> Icon(
-                            MaterialSymbols.Rounded.ArrowDownward,
-                            contentDescription = stringResource(MR.strings.action_desc),
-                        )
-                    }
+                when (sortingDirection) {
+                    SetMigrateSorting.Direction.ASCENDING -> EinkIconButton(
+                        icon = MaterialSymbols.Rounded.ArrowUpward,
+                        contentDescription = stringResource(MR.strings.action_asc),
+                        onClick = onToggleSortingDirection,
+                        small = true,
+                    )
+                    SetMigrateSorting.Direction.DESCENDING -> EinkIconButton(
+                        icon = MaterialSymbols.Rounded.ArrowDownward,
+                        contentDescription = stringResource(MR.strings.action_desc),
+                        onClick = onToggleSortingDirection,
+                        small = true,
+                    )
                 }
             }
         }
@@ -182,8 +184,8 @@ private fun MigrateSourceItem(
                 ) {
                     if (sourceLangString != null) {
                         Text(
-                            modifier = Modifier.secondaryItemAlpha(),
                             text = sourceLangString,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall,
@@ -191,7 +193,6 @@ private fun MigrateSourceItem(
                     }
                     if (source.isStub) {
                         Text(
-                            modifier = Modifier.secondaryItemAlpha(),
                             text = stringResource(MR.strings.not_installed),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

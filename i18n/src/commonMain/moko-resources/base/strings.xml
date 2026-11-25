@@ -1181,4 +1181,5 @@
     <string name="ext_details_version">Version %1$s</string>
     <string name="ext_details_open_store">Repository</string>
     <string name="ext_details_sources">Sources</string>
+    <string name="migration_start">Start migrating</string>
 </resources>

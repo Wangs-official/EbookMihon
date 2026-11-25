@@ -1,6 +1,5 @@
 package mihon.feature.migration.config
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,7 +15,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import eu.kanade.core.util.fastFilterNot
 import eu.kanade.domain.source.service.SourcePreferences
@@ -38,8 +37,9 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkPillButton
+import tachiyomi.presentation.core.components.eink.EinkSwitchRow
 import tachiyomi.presentation.core.components.eink.einkVerticalScroll
-import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -161,20 +161,17 @@ fun MigrationConfigScreenSheet(
                 )
             }
             HorizontalDivider()
-            Button(
+            EinkPillButton(
+                text = stringResource(MR.strings.migration_start),
                 onClick = {
                     val cleanedExtraSearchQuery = extraSearchQuery.trim().ifBlank { null }
                     onStartMigration(cleanedExtraSearchQuery)
                 },
+                primary = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
-                    ),
-            ) {
-                Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText))
-            }
+                    .padding(horizontal = 32.dp, vertical = 12.dp),
+            )
         }
     }
 }
@@ -200,17 +197,12 @@ private fun MigrationSheetSwitchItem(
     checked: Boolean,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-            )
-        },
-        supportingContent = subtitle?.let { { Text(text = subtitle) } },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        content = { Text(text = title) },
+    EinkSwitchRow(
+        title = title,
+        subtitle = subtitle,
+        checked = checked,
+        onCheckedChange = { onClick() },
+        modifier = Modifier.padding(horizontal = 32.dp),
     )
 }
 

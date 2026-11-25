@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,7 +17,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -55,7 +55,6 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MigrateSearchRoute
 import mihon.core.navigation.MigrationListRoute
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.rounded.Deselect
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.SelectAll
@@ -68,12 +67,12 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.Pill
+import tachiyomi.presentation.core.components.eink.EinkPillButton
 import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 @Composable
 fun MigrationConfigScreen(mangaIds: Collection<Long>) {
@@ -147,18 +146,20 @@ fun MigrationConfigScreen(mangaIds: Collection<Long>) {
                 },
             )
         },
-        floatingActionButton = {
-            SmallExtendedFloatingActionButton(
-                text = { Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText)) },
-                icon = {
-                    Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
-                },
-                onClick = {
-                    viewModel.saveSources()
-                    continueMigration(openSheet = true, extraSearchQuery = null)
-                },
-                expanded = lazyListState.shouldExpandFAB(),
-            )
+        bottomBar = {
+            if (true) {
+                EinkPillButton(
+                    text = stringResource(MR.strings.migration_start),
+                    onClick = {
+                        viewModel.saveSources()
+                        continueMigration(openSheet = true, extraSearchQuery = null)
+                    },
+                    primary = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp, vertical = 12.dp),
+                )
+            }
         },
     ) { contentPadding ->
         val reorderableState = rememberReorderableLazyListState(lazyListState, contentPadding) { from, to ->
