@@ -90,35 +90,41 @@ fun SettingsEinkScreen() {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .einkVerticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 20.dp, bottom = 24.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 20.dp),
     ) {
         EinkTitleRow(
             title = stringResource(MR.strings.eink_mode),
             navigateUp = navigator::pop,
         )
-        MasterSwitchCard(
-            checked = einkMode,
-            onCheckedChange = { checked ->
-                if (!checked) {
-                    // Leaving the mode starts from the values it was applying
-                    groups.flatMap { it.second }.forEach { it.preference.set(true) }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .einkVerticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp),
+        ) {
+            MasterSwitchCard(
+                checked = einkMode,
+                onCheckedChange = { checked ->
+                    if (!checked) {
+                        // Leaving the mode starts from the values it was applying
+                        groups.flatMap { it.second }.forEach { it.preference.set(true) }
+                    }
+                    einkPreferences.einkMode.set(checked)
+                },
+                modifier = Modifier.padding(top = 18.dp),
+            )
+            groups.forEach { (group, options) ->
+                EinkGroupHeader(title = stringResource(group), modifier = Modifier.padding(top = 10.dp))
+                options.forEach { option ->
+                    val value by option.preference.collectAsState()
+                    EinkSwitchRow(
+                        title = stringResource(option.title),
+                        subtitle = stringResource(option.summary),
+                        checked = einkMode || value,
+                        onCheckedChange = option.preference::set,
+                        enabled = !einkMode,
+                    )
                 }
-                einkPreferences.einkMode.set(checked)
-            },
-            modifier = Modifier.padding(top = 18.dp),
-        )
-        groups.forEach { (group, options) ->
-            EinkGroupHeader(title = stringResource(group), modifier = Modifier.padding(top = 10.dp))
-            options.forEach { option ->
-                val value by option.preference.collectAsState()
-                EinkSwitchRow(
-                    title = stringResource(option.title),
-                    subtitle = stringResource(option.summary),
-                    checked = einkMode || value,
-                    onCheckedChange = option.preference::set,
-                    enabled = !einkMode,
-                )
             }
         }
     }

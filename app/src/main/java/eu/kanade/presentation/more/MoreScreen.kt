@@ -2,9 +2,7 @@ package eu.kanade.presentation.more
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -55,80 +53,85 @@ fun MoreScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .einkVerticalScroll(rememberScrollState())
-            .padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 16.dp),
+            .padding(start = 32.dp, end = 32.dp, top = 24.dp),
     ) {
         EinkTitleRow(title = stringResource(MR.strings.label_more))
-        Spacer(Modifier.height(6.dp))
-        EinkSwitchRow(
-            title = stringResource(MR.strings.label_downloaded_only),
-            subtitle = stringResource(MR.strings.downloaded_only_summary),
-            icon = MaterialSymbols.Rounded.CloudOff,
-            checked = downloadedOnly,
-            onCheckedChange = onDownloadedOnlyChange,
-        )
-        EinkSwitchRow(
-            title = stringResource(MR.strings.pref_incognito_mode),
-            subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-            icon = MaterialSymbols.Rounded.Eyeglasses2,
-            checked = incognitoMode,
-            onCheckedChange = onIncognitoModeChange,
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .einkVerticalScroll(rememberScrollState())
+                .padding(top = 6.dp, bottom = 16.dp),
+        ) {
+            EinkSwitchRow(
+                title = stringResource(MR.strings.label_downloaded_only),
+                subtitle = stringResource(MR.strings.downloaded_only_summary),
+                icon = MaterialSymbols.Rounded.CloudOff,
+                checked = downloadedOnly,
+                onCheckedChange = onDownloadedOnlyChange,
+            )
+            EinkSwitchRow(
+                title = stringResource(MR.strings.pref_incognito_mode),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
+                icon = MaterialSymbols.Rounded.Eyeglasses2,
+                checked = incognitoMode,
+                onCheckedChange = onIncognitoModeChange,
+            )
 
-        EinkGroupHeader(stringResource(MR.strings.more_group_content), Modifier.padding(top = 8.dp))
-        EinkNavRow(
-            title = stringResource(MR.strings.label_download_queue),
-            value = downloadQueueSummary(downloadQueueStateProvider()),
-            icon = MaterialSymbols.Rounded.Download,
-            onClick = onClickDownloadQueue,
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.categories),
-            icon = MaterialSymbols.AutoMirroredRounded.Label,
-            onClick = onClickCategories,
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.label_data_storage),
-            value = stringResource(MR.strings.more_data_summary),
-            icon = MaterialSymbols.Rounded.Storage,
-            onClick = onClickDataAndStorage,
-            minHeight = RowHeight,
-        )
+            EinkGroupHeader(stringResource(MR.strings.more_group_content), Modifier.padding(top = 8.dp))
+            EinkNavRow(
+                title = stringResource(MR.strings.label_download_queue),
+                value = downloadQueueSummary(downloadQueueStateProvider()),
+                icon = MaterialSymbols.Rounded.Download,
+                onClick = onClickDownloadQueue,
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.categories),
+                icon = MaterialSymbols.AutoMirroredRounded.Label,
+                onClick = onClickCategories,
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.label_data_storage),
+                value = stringResource(MR.strings.more_data_summary),
+                icon = MaterialSymbols.Rounded.Storage,
+                onClick = onClickDataAndStorage,
+                minHeight = RowHeight,
+            )
 
-        EinkGroupHeader(stringResource(MR.strings.more_group_app), Modifier.padding(top = 8.dp))
-        EinkNavRow(
-            title = stringResource(MR.strings.eink_mode),
-            value = stringResource(if (einkMode) MR.strings.on else MR.strings.off),
-            icon = MaterialSymbols.AutoMirroredRounded.ChromeReaderMode,
-            onClick = onClickEinkMode,
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.label_settings),
-            icon = MaterialSymbols.Rounded.Settings,
-            onClick = onClickSettings,
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.pref_category_about),
-            icon = MaterialSymbols.Rounded.Info,
-            onClick = onClickAbout,
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.label_help),
-            icon = MaterialSymbols.AutoMirroredRounded.Help,
-            onClick = { uriHandler.openUri(Constants.URL_HELP) },
-            minHeight = RowHeight,
-        )
-        EinkNavRow(
-            title = stringResource(MR.strings.label_support_us),
-            icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
-            onClick = onClickSupport,
-            minHeight = RowHeight,
-        )
+            EinkGroupHeader(stringResource(MR.strings.more_group_app), Modifier.padding(top = 8.dp))
+            EinkNavRow(
+                title = stringResource(MR.strings.eink_mode),
+                value = stringResource(if (einkMode) MR.strings.on else MR.strings.off),
+                icon = MaterialSymbols.AutoMirroredRounded.ChromeReaderMode,
+                onClick = onClickEinkMode,
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.label_settings),
+                icon = MaterialSymbols.Rounded.Settings,
+                onClick = onClickSettings,
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.pref_category_about),
+                icon = MaterialSymbols.Rounded.Info,
+                onClick = onClickAbout,
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.label_help),
+                icon = MaterialSymbols.AutoMirroredRounded.Help,
+                onClick = { uriHandler.openUri(Constants.URL_HELP) },
+                minHeight = RowHeight,
+            )
+            EinkNavRow(
+                title = stringResource(MR.strings.label_support_us),
+                icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
+                onClick = onClickSupport,
+                minHeight = RowHeight,
+            )
+        }
     }
 }
 
