@@ -2,21 +2,14 @@ package eu.kanade.presentation.manga.components
 
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,12 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -47,9 +37,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.size.Size
-import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.EinkTitleRow
 import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.tachiyomi.data.coil.ImageDecoder
 import eu.kanade.tachiyomi.data.coil.newDecoder
@@ -58,12 +46,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Save
 import mihon.icons.materialsymbols.rounded.Share
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
+import tachiyomi.presentation.core.components.eink.EinkMenuItem
+import tachiyomi.presentation.core.components.eink.EinkPillButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
@@ -91,77 +81,63 @@ fun MangaCoverDialog(
     ) {
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.surface,
+            topBar = {
+                EinkTitleRow(
+                    title = stringResource(MR.strings.manga_cover_title),
+                    navigateUp = onDismissRequest,
+                    modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 20.dp),
+                )
+            },
             bottomBar = {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp)
-                        .navigationBarsPadding(),
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ActionsPill {
-                        IconButton(onClick = onDismissRequest) {
-                            Icon(
-                                imageVector = MaterialSymbols.Rounded.Close,
-                                contentDescription = stringResource(MR.strings.action_close),
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                    ActionsPill {
-                        AppBarActions(
-                            actions = listOf(
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_share),
-                                    icon = MaterialSymbols.Rounded.Share,
-                                    onClick = onShareClick,
-                                ),
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_save),
-                                    icon = MaterialSymbols.Rounded.Save,
-                                    onClick = onSaveClick,
-                                ),
-                            ),
-                        )
-                        if (onEditClick != null) {
-                            Box {
-                                var expanded by remember { mutableStateOf(false) }
-                                IconButton(
-                                    onClick = {
-                                        when {
-                                            !manga.favorite && !manga.isLocal() -> {
-                                                onEditClick(EditCoverAction.ADD_TO_LIBRARY)
-                                            }
-                                            isCustomCover -> expanded = true
-                                            else -> onEditClick(EditCoverAction.EDIT)
+                    EinkPillButton(
+                        text = stringResource(MR.strings.action_save),
+                        onClick = onSaveClick,
+                        leadingIcon = MaterialSymbols.Rounded.Save,
+                        height = 44.dp,
+                    )
+                    EinkPillButton(
+                        text = stringResource(MR.strings.action_share),
+                        onClick = onShareClick,
+                        leadingIcon = MaterialSymbols.Rounded.Share,
+                        height = 44.dp,
+                    )
+                    if (onEditClick != null) {
+                        Box {
+                            var expanded by remember { mutableStateOf(false) }
+                            EinkPillButton(
+                                text = stringResource(MR.strings.action_edit_cover),
+                                onClick = {
+                                    when {
+                                        !manga.favorite && !manga.isLocal() -> {
+                                            onEditClick(EditCoverAction.ADD_TO_LIBRARY)
                                         }
+                                        isCustomCover -> expanded = true
+                                        else -> onEditClick(EditCoverAction.EDIT)
+                                    }
+                                },
+                                leadingIcon = MaterialSymbols.Rounded.Edit,
+                                height = 44.dp,
+                            )
+                            EinkDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                EinkMenuItem(
+                                    text = stringResource(MR.strings.action_edit),
+                                    onClick = {
+                                        onEditClick(EditCoverAction.EDIT)
+                                        expanded = false
                                     },
-                                ) {
-                                    Icon(
-                                        imageVector = MaterialSymbols.Rounded.Edit,
-                                        contentDescription = stringResource(MR.strings.action_edit_cover),
-                                    )
-                                }
-                                DropdownMenu(
-                                    expanded = expanded,
-                                    onDismissRequest = { expanded = false },
-                                    offset = DpOffset(8.dp, 0.dp),
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_edit)) },
-                                        onClick = {
-                                            onEditClick(EditCoverAction.EDIT)
-                                            expanded = false
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_delete)) },
-                                        onClick = {
-                                            onEditClick(EditCoverAction.DELETE)
-                                            expanded = false
-                                        },
-                                    )
-                                }
+                                )
+                                EinkMenuItem(
+                                    text = stringResource(MR.strings.action_delete),
+                                    onClick = {
+                                        onEditClick(EditCoverAction.DELETE)
+                                        expanded = false
+                                    },
+                                )
                             }
                         }
                     }
@@ -262,16 +238,5 @@ fun MangaCoverDialog(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ActionsPill(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.95f)),
-    ) {
-        content()
     }
 }
