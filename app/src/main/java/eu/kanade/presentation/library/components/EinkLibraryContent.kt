@@ -497,7 +497,8 @@ private fun CoverCard(
                     .background(colors.secondaryContainer)
                     .border(EinkStrokeWidth, colors.onSurface, RectangleShape),
             )
-            if (item.downloadCount > 0 && !selecting) {
+            // Badges hold zero for the counts the display settings turn off
+            if (item.badges.downloadCount > 0 && !selecting) {
                 Row(
                     modifier = Modifier
                         .padding(8.dp)
@@ -509,7 +510,7 @@ private fun CoverCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(MaterialSymbols.Rounded.Download, contentDescription = null, modifier = Modifier.size(12.dp))
-                    Text(text = item.downloadCount.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(text = item.badges.downloadCount.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
             if (selecting) {
@@ -549,7 +550,9 @@ private fun CoverCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = item.unreadCount.toString(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    if (item.badges.unreadCount > 0) {
+                        Text(text = item.badges.unreadCount.toString(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
                     Icon(
                         MaterialSymbols.RoundedFilled.PlayArrow,
                         contentDescription = null,
