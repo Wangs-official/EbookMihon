@@ -9,8 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
@@ -33,8 +31,11 @@ fun ReaderSettingsDialog(
     val pagerState = rememberPagerState { tabTitles.size }
 
     BoxWithConstraints {
+        // A panel rather than a page, lower on the colour filter tab, so the reader page shows the change
+        val panelHeight = if (pagerState.currentPage == 2) 0.45f else 0.75f
         TabbedDialog(
-            modifier = Modifier.heightIn(max = maxHeight * 0.75f),
+            modifier = Modifier.heightIn(max = maxHeight * panelHeight),
+            fillPage = false,
             onDismissRequest = {
                 onDismissRequest()
                 onShowMenus()
@@ -42,16 +43,8 @@ fun ReaderSettingsDialog(
             tabTitles = tabTitles,
             pagerState = pagerState,
         ) { page ->
-            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-
             LaunchedEffect(pagerState.currentPage) {
-                if (pagerState.currentPage == 2) {
-                    window?.setDimAmount(0f)
-                    onHideMenus()
-                } else {
-                    window?.setDimAmount(0.5f)
-                    onShowMenus()
-                }
+                if (pagerState.currentPage == 2) onHideMenus() else onShowMenus()
             }
 
             Column(

@@ -20,6 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.window.Dialog
@@ -32,8 +34,10 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkChip
 import tachiyomi.presentation.core.components.eink.EinkDropdownMenu
 import tachiyomi.presentation.core.components.eink.EinkIconButton
+import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.eink.HideDialogSystemBars
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.clickableNoIndication
 
 object TabbedDialogPaddings {
     val Horizontal = 24.dp
@@ -42,7 +46,8 @@ object TabbedDialogPaddings {
 
 /**
  * Settings split into tabs, shown as a full page with the tabs as chips. Tabs switch instantly; the pager
- * doesn't follow swipes.
+ * doesn't follow swipes. Without [fillPage] it's a panel along the bottom, as high as [modifier] allows, leaving
+ * what's above in view; tapping there dismisses it.
  */
 @Composable
 fun TabbedDialog(
@@ -51,6 +56,7 @@ fun TabbedDialog(
     modifier: Modifier = Modifier,
     tabOverflowMenuContent: (@Composable ColumnScope.(() -> Unit) -> Unit)? = null,
     pagerState: PagerState = rememberPagerState { tabTitles.size },
+    fillPage: Boolean = true,
     content: @Composable (Int) -> Unit,
 ) {
     Dialog(
@@ -59,51 +65,69 @@ fun TabbedDialog(
     ) {
         HideDialogSystemBars()
         val scope = rememberCoroutineScope()
-        Column(
-            modifier = modifier
+        val colors = MaterialTheme.colorScheme
+        Box(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(top = 20.dp),
+                .then(if (fillPage) Modifier else Modifier.clickableNoIndication(onClick = onDismissRequest)),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxSize()
+                    .clickableNoIndication {}
+                    .background(colors.surface)
+                    .then(
+                        if (fillPage) {
+                            Modifier
+                        } else {
+                            Modifier.drawBehind {
+                                drawLine(colors.onSurface, Offset.Zero, Offset(size.width, 0f), EinkStrokeWidth.toPx())
+                            }
+                        },
+                    )
+                    .padding(top = 20.dp),
             ) {
-                EinkIconButton(
-                    icon = MaterialSymbols.Rounded.Close,
-                    contentDescription = stringResource(MR.strings.action_close),
-                    onClick = onDismissRequest,
-                )
                 Row(
+                    modifier = Modifier.padding(horizontal = 32.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EinkIconButton(
+                        icon = MaterialSymbols.Rounded.Close,
+                        contentDescription = stringResource(MR.strings.action_close),
+                        onClick = onDismissRequest,
+                    )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        tabTitles.fastForEachIndexed { index, tab ->
+                            EinkChip(
+                                text = tab,
+                                selected = pagerState.currentPage == index,
+                                onClick = { scope.launch { pagerState.scrollToPage(index) } },
+                            )
+                        }
+                    }
+                    tabOverflowMenuContent?.let { MoreMenu(it) }
+                    StatusIndicator()
+                }
+
+                HorizontalPager(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(start = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    tabTitles.fastForEachIndexed { index, tab ->
-                        EinkChip(
-                            text = tab,
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.scrollToPage(index) } },
-                        )
-                    }
-                }
-                tabOverflowMenuContent?.let { MoreMenu(it) }
-                StatusIndicator()
+                        .padding(top = 12.dp),
+                    state = pagerState,
+                    userScrollEnabled = false,
+                    verticalAlignment = Alignment.Top,
+                    pageContent = { page ->
+                        Box(modifier = Modifier.padding(horizontal = 8.dp)) { content(page) }
+                    },
+                )
             }
-
-            HorizontalPager(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 12.dp),
-                state = pagerState,
-                userScrollEnabled = false,
-                verticalAlignment = Alignment.Top,
-                pageContent = { page ->
-                    Box(modifier = Modifier.padding(horizontal = 8.dp)) { content(page) }
-                },
-            )
         }
     }
 }
