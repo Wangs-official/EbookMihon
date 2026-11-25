@@ -1043,4 +1043,6 @@
     <string name="track_chapter_latest">设为最新</string>
     <string name="track_date_today">今天</string>
     <string name="track_date_remove">移除日期</string>
+    <string name="upcoming_day_count">%1$d 部</string>
+    <string name="upcoming_month_pattern">yyyy 年 M 月</string>
 </resources>

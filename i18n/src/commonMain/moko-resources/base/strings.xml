@@ -1176,4 +1176,6 @@
     <string name="track_chapter_latest">Set to latest</string>
     <string name="track_date_today">Today</string>
     <string name="track_date_remove">Remove date</string>
+    <string name="upcoming_day_count">%1$d titles</string>
+    <string name="upcoming_month_pattern">MMMM yyyy</string>
 </resources>

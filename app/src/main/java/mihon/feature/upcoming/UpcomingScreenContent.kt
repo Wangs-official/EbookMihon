@@ -1,5 +1,6 @@
 package mihon.feature.upcoming
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Badge
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
@@ -35,9 +38,11 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.TwoPanelBox
+import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.TitleFontFamily
 import tachiyomi.presentation.core.theme.active
 
 @Composable
@@ -54,7 +59,7 @@ fun UpcomingScreenContent(
     val onClickDay: (LocalDate, Int) -> Unit = { date, offset ->
         state.headerIndexes[date]?.let {
             scope.launch {
-                listState.animateScrollToItem(it + offset)
+                listState.scrollToItem(it + offset)
             }
         }
     }
@@ -129,25 +134,25 @@ private fun DateHeading(
     date: LocalDate,
     mangaCount: Int,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = relativeDateText(date),
-            modifier = Modifier
-                .padding(MaterialTheme.padding.small)
-                .padding(start = MaterialTheme.padding.small),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Badge(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp)) {
+        Row(
+            modifier = Modifier.padding(top = 10.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Text("$mangaCount")
+            Text(
+                text = relativeDateText(date),
+                fontFamily = TitleFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(MR.strings.upcoming_day_count, mangaCount),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        HorizontalDivider(thickness = EinkStrokeWidth, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

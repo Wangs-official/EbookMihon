@@ -54,8 +54,7 @@ fun Calendar(
             onNextClick = { setSelectedYearMonth(selectedYearMonth.plusMonth()) },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = MaterialTheme.padding.small)
-                .padding(start = MaterialTheme.padding.medium),
+                .padding(vertical = MaterialTheme.padding.small),
         )
         CalendarGrid(
             selectedYearMonth = selectedYearMonth,
