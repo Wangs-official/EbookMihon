@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +62,7 @@ import tachiyomi.presentation.core.components.eink.AlertDialog
 import tachiyomi.presentation.core.components.eink.Button
 import tachiyomi.presentation.core.components.eink.EinkLoadingIndicator
 import tachiyomi.presentation.core.components.eink.OutlinedButton
+import tachiyomi.presentation.core.components.eink.TextButton
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -597,7 +597,6 @@ private fun ExtensionNotLoadedDialog(
                                 content = reason.stackTrace,
                             )
                         },
-                        contentPadding = PaddingValues(0.dp),
                     ) {
                         Text(text = stringResource(MR.strings.ext_copy_stacktrace))
                     }
