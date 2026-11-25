@@ -80,10 +80,14 @@ import android.graphics.Rect as AndroidRect
  * with the battery level, the Wi-Fi name and an exit item.
  *
  * Only recomposes when the minute, the Wi-Fi state or the battery percentage changes, as every redraw is a
- * visible refresh on e-ink. Its size never changes, so the buttons next to it stay put.
+ * visible refresh on e-ink. Its size never changes, so the buttons next to it stay put. A [style] overrides the
+ * one set in the appearance settings.
  */
 @Composable
-fun StatusIndicator(modifier: Modifier = Modifier) {
+fun StatusIndicator(
+    modifier: Modifier = Modifier,
+    style: StatusIndicatorStyle? = null,
+) {
     val context = LocalContext.current
     val time = rememberMinuteTime()
     val wifi = rememberWifiConnected()
@@ -92,7 +96,7 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
     val timeText = time.format(TimeFormatter)
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val showPercentage by uiPreferences.showBatteryPercentage.collectAsState()
-    val style by uiPreferences.statusIndicatorStyle.collectAsState()
+    val preferredStyle by uiPreferences.statusIndicatorStyle.collectAsState()
     var menuExpanded by remember { mutableStateOf(false) }
 
     val description = stringResource(
@@ -106,7 +110,7 @@ fun StatusIndicator(modifier: Modifier = Modifier) {
         .clearAndSetSemantics { contentDescription = description }
     Box(modifier = modifier) {
         StatusContent(
-            style = style,
+            style = style ?: preferredStyle,
             timeText = timeText,
             wifi = wifi,
             battery = battery.percent,
