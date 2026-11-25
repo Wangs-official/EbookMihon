@@ -1034,4 +1034,7 @@
     <string name="onboarding_action_back">上一步</string>
     <string name="onboarding_step_description">第 %1$d 步，共 %2$d 步</string>
     <string name="crash_screen_summary">错误摘要</string>
+    <string name="track_other_services">其他服务</string>
+    <string name="track_not_linked">未绑定</string>
+    <string name="track_not_set">未设置</string>
 </resources>
