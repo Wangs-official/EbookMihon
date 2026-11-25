@@ -1199,4 +1199,6 @@
     <string name="manga_cover_title">Cover</string>
     <string name="migration_searching">Searching</string>
     <string name="migration_matched">%1$s → %2$s · %3$d chapters matched</string>
+    <string name="deep_link_title">Open link</string>
+    <string name="deep_link_resolving">Finding the source and title for this link</string>
 </resources>

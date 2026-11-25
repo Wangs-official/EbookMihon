@@ -1066,4 +1066,6 @@
     <string name="manga_cover_title">封面</string>
     <string name="migration_searching">搜索中</string>
     <string name="migration_matched">%1$s → %2$s · 已匹配 %3$d 话</string>
+    <string name="deep_link_title">打开链接</string>
+    <string name="deep_link_resolving">正在识别链接对应的来源与作品</string>
 </resources>
