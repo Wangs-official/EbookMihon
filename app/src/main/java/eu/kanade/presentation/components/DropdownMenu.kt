@@ -26,6 +26,7 @@ import mihon.icons.materialsymbols.rounded.RadioButtonChecked
 import mihon.icons.materialsymbols.rounded.RadioButtonUnchecked
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkStrokeWidth
+import tachiyomi.presentation.core.components.eink.MenuDismissOverlay
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
@@ -41,10 +42,11 @@ fun DropdownMenu(
     offset: DpOffset = DpOffset(8.dp, (-56).dp),
     scrollState: ScrollState = rememberScrollState(),
     // A focusable popup would make the system show its bars, so back is handled here instead
-    properties: PopupProperties = PopupProperties(focusable = false),
+    properties: PopupProperties = PopupProperties(focusable = false, dismissOnClickOutside = false),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(enabled = expanded && !properties.focusable, onBack = onDismissRequest)
+    if (!properties.dismissOnClickOutside) MenuDismissOverlay(expanded = expanded, onDismissRequest = onDismissRequest)
     ComposeDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
