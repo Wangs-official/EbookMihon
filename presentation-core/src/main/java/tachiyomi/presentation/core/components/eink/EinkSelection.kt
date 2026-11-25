@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Check
 import tachiyomi.presentation.core.theme.disabledContent
 
 /**
@@ -139,6 +143,81 @@ fun EinkSegmented(
                     },
                 )
             }
+        }
+    }
+}
+
+/**
+ * A 22dp square, filled with a white check when checked.
+ */
+@Composable
+fun EinkCheckbox(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val colors = MaterialTheme.colorScheme
+    val stroke = if (enabled) colors.onSurface else colors.disabledContent
+    val shape = RoundedCornerShape(5.dp)
+    val toggle = if (onCheckedChange != null) {
+        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange)
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = modifier
+            .padding(11.dp)
+            .size(22.dp)
+            .clip(shape)
+            .background(if (checked) stroke else colors.surface)
+            .border(2.dp, stroke, shape)
+            .then(toggle),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Check,
+                contentDescription = null,
+                tint = colors.surface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
+ * A 20dp ring with a dot in it when selected.
+ */
+@Composable
+fun EinkRadioButton(
+    selected: Boolean,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val colors = MaterialTheme.colorScheme
+    val stroke = if (enabled) colors.onSurface else colors.disabledContent
+    val select = if (onClick != null) {
+        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = modifier
+            .padding(12.dp)
+            .size(20.dp)
+            .clip(CircleShape)
+            .border(EinkStrokeWidth, stroke, CircleShape)
+            .then(select)
+            .padding(4.dp),
+    ) {
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(stroke, CircleShape),
+            )
         }
     }
 }

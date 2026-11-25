@@ -26,7 +26,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -57,6 +56,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.eink.EinkGroupHeader
+import tachiyomi.presentation.core.components.eink.EinkRadioButton
 import tachiyomi.presentation.core.components.eink.EinkRow
 import tachiyomi.presentation.core.components.eink.EinkSegmented
 import tachiyomi.presentation.core.components.eink.EinkSwitch
@@ -139,7 +139,7 @@ fun RadioItem(label: String, selected: Boolean, onClick: () -> Unit) {
     BaseSettingsItem(
         label = label,
         widget = {
-            RadioButton(
+            EinkRadioButton(
                 selected = selected,
                 onClick = null,
             )

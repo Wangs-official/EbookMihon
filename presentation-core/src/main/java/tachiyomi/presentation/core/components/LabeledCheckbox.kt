@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.eink.EinkCheckbox
 import tachiyomi.presentation.core.components.material.padding
 
 @Composable
@@ -40,7 +41,7 @@ fun LabeledCheckbox(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
-        Checkbox(
+        EinkCheckbox(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,

@@ -1,10 +1,10 @@
 package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import tachiyomi.presentation.core.components.eink.EinkCheckbox
 
 @Composable
 fun CheckboxPreferenceWidget(
@@ -22,7 +22,7 @@ fun CheckboxPreferenceWidget(
         subtitle = subtitle,
         icon = icon,
         widget = {
-            Checkbox(
+            EinkCheckbox(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
