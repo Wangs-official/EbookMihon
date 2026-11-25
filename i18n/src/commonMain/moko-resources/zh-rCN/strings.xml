@@ -1023,4 +1023,8 @@
     <string name="more_group_content">内容</string>
     <string name="more_group_app">应用</string>
     <string name="more_data_summary">备份、恢复、清理缓存</string>
+    <string name="stats_duration_rest">小时 %1$d 分</string>
+    <string name="stats_titles_unit">部</string>
+    <string name="stats_chapters_total">共 %1$d 话</string>
+    <string name="stats_tracker_summary">已追踪 %1$d 部 · %2$d 个服务</string>
 </resources>

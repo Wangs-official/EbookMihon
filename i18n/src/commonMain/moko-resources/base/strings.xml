@@ -1156,4 +1156,8 @@
     <string name="more_group_content">Content</string>
     <string name="more_group_app">App</string>
     <string name="more_data_summary">Backup, restore, cache</string>
+    <string name="stats_duration_rest">h %1$d min</string>
+    <string name="stats_titles_unit">titles</string>
+    <string name="stats_chapters_total">%1$d in total</string>
+    <string name="stats_tracker_summary">%1$d tracked · %2$d services</string>
 </resources>
