@@ -1,24 +1,27 @@
 package eu.kanade.presentation.crash
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BugReport
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.eink.EinkGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.InfoScreen
@@ -36,29 +39,27 @@ fun CrashScreen(
         icon = MaterialSymbols.Rounded.BugReport,
         headingText = stringResource(MR.strings.crash_screen_title),
         subtitleText = stringResource(MR.strings.crash_screen_description, stringResource(MR.strings.app_name)),
-        acceptText = stringResource(MR.strings.pref_dump_crash_logs),
-        onAcceptClick = {
+        acceptText = stringResource(MR.strings.crash_screen_restart_application),
+        onAcceptClick = onRestartClick,
+        rejectText = stringResource(MR.strings.pref_dump_crash_logs),
+        onRejectClick = {
             scope.launch {
                 crashLogUtil.dumpLogs(exception)
             }
         },
-        rejectText = stringResource(MR.strings.crash_screen_restart_application),
-        onRejectClick = onRestartClick,
     ) {
-        Box(
-            modifier = Modifier
-                .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
+        EinkGroupHeader(stringResource(MR.strings.crash_screen_summary))
+        Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = exception.toString(),
-                modifier = Modifier
-                    .padding(all = MaterialTheme.padding.small),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = exception?.javaClass?.name.orEmpty(),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
             )
+            exception?.message?.let {
+                Text(text = it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
