@@ -1197,4 +1197,6 @@
     <string name="global_search_progress">Searched %1$d of %2$d</string>
     <string name="global_search_more">More results</string>
     <string name="manga_cover_title">Cover</string>
+    <string name="migration_searching">Searching</string>
+    <string name="migration_matched">%1$s → %2$s · %3$d chapters matched</string>
 </resources>

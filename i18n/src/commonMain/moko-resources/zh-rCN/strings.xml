@@ -1064,4 +1064,6 @@
     <string name="global_search_progress">已搜索 %1$d / %2$d</string>
     <string name="global_search_more">更多结果</string>
     <string name="manga_cover_title">封面</string>
+    <string name="migration_searching">搜索中</string>
+    <string name="migration_matched">%1$s → %2$s · 已匹配 %3$d 话</string>
 </resources>
