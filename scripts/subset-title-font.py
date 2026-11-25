@@ -39,5 +39,13 @@ font = subset.load_font(sys.argv[1], options)
 subsetter = subset.Subsetter(options)
 subsetter.populate(text=''.join(sorted(text)))
 subsetter.subset(font)
+# The line box puts the ideographic em box (typo ascender to descender) below its middle, so single line titles
+# that are centred with LineHeightStyle sit low next to icons. Centre the line box on the em box instead.
+os2, hhea = font['OS/2'], font['hhea']
+height = hhea.ascent - hhea.descent
+middle = (os2.sTypoAscender + os2.sTypoDescender) // 2
+hhea.ascent = os2.usWinAscent = middle + height // 2
+hhea.descent = -(height - height // 2 - middle)
+os2.usWinDescent = -hhea.descent
 subset.save_font(font, str(output), options)
 print(f'{len(text)} characters, {output.stat().st_size // 1024} KB')
