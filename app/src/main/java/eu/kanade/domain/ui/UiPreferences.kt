@@ -48,8 +48,6 @@ class UiPreferences(
 
     val tabletUiMode: Preference<TabletUiMode> = preferenceStore.getEnum("tablet_ui_mode", TabletUiMode.AUTOMATIC)
 
-    val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
-
     val showBatteryPercentage: Preference<Boolean> = preferenceStore.getBoolean("show_battery_percentage", false)
 
     /** Whether the time, Wi-Fi and battery sit after the title row's buttons instead of before them. */

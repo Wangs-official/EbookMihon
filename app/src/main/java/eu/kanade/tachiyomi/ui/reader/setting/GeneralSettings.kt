@@ -8,7 +8,6 @@ data class GeneralSettings(
     val keepScreenOn: Boolean,
     val grayscale: Boolean,
     val invertedColors: Boolean,
-    val fullscreen: Boolean,
     val drawUnderCutout: Boolean,
     val longTapEnabled: Boolean,
     val usePageTransitions: Boolean,

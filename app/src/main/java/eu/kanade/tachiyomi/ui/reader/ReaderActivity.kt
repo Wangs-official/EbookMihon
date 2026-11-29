@@ -469,11 +469,7 @@ class ReaderActivity : BaseActivity() {
     private fun ReaderViewer() {
         val viewer by viewerFlow.collectAsState()
         val general by settingsViewModel.general.collectAsState()
-        val insets = when {
-            !general.fullscreen -> WindowInsets.systemBars
-            !general.drawUnderCutout -> WindowInsets.displayCutout
-            else -> WindowInsets(0)
-        }
+        val insets = if (general.drawUnderCutout) WindowInsets(0) else WindowInsets.displayCutout
         val colorFilter = remember(general.grayscale, general.invertedColors) {
             viewerColorFilter(general.grayscale, general.invertedColors)
         }

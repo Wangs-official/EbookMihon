@@ -292,7 +292,6 @@ private fun ColumnScope.DisplayPage(viewModel: LibrarySettingsViewModel) {
     EinkGroupHeader(stringResource(MR.strings.overlay_header), Modifier.padding(top = 10.dp))
     SwitchRow(stringResource(MR.strings.action_display_download_badge), prefs.downloadBadge)
     SwitchRow(stringResource(MR.strings.action_display_show_continue_reading_button), prefs.showContinueReadingButton)
-    SwitchRow(stringResource(MR.strings.action_display_show_tabs), prefs.categoryTabs)
     SwitchRow(stringResource(MR.strings.action_display_show_number_of_items), prefs.categoryNumberOfItems)
 }
 
