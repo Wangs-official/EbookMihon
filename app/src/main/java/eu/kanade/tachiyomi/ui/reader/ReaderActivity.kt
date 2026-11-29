@@ -262,13 +262,14 @@ class ReaderActivity : BaseActivity() {
                     )
                 }
 
-                if (flashOnPageChange) {
-                    DisplayRefreshHost(hostState = displayRefreshHost)
-                } else if (einkFlash) {
+                // The reader's own flash options are hidden while e-ink mode's flash is on
+                if (einkFlash) {
                     DisplayRefreshHost(
                         hostState = displayRefreshHost,
                         intervalOverride = EinkPreferences.FLASH_PAGE_INTERVAL,
                     )
+                } else if (flashOnPageChange) {
+                    DisplayRefreshHost(hostState = displayRefreshHost)
                 }
 
                 ReaderNavigationOverlay(state = navigationOverlayState)

@@ -6,11 +6,15 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
+import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
@@ -37,6 +41,12 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     val readerTheme by viewModel.preferences.readerTheme.collectAsState()
 
     val flashPageState by viewModel.preferences.flashOnPageChange.collectAsState()
+    val context = LocalContext.current
+    val einkPreferences = remember { context.appGraph.einkPreferences }
+    val einkFlash by remember { einkPreferences.flashOnPageTurnChanges() }
+        .collectAsState(einkPreferences.isFlashOnPageTurn())
+    val transitionsDisabled by remember { einkPreferences.pageTransitionsDisabledChanges() }
+        .collectAsState(einkPreferences.isPageTransitionsDisabled())
 
     val flashMillisPref = viewModel.preferences.flashDurationMillis
     val flashMillis by flashMillisPref.collectAsState()
@@ -121,10 +131,14 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         pref = viewModel.preferences.alwaysShowChapterTransition,
     )
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_page_transitions),
-        pref = viewModel.preferences.pageTransitions,
-    )
+    if (!transitionsDisabled) {
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_page_transitions),
+            pref = viewModel.preferences.pageTransitions,
+        )
+    }
+
+    if (einkFlash) return
 
     CheckboxItem(
         label = stringResource(MR.strings.pref_flash_page),

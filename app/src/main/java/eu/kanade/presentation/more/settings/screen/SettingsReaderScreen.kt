@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +31,9 @@ data object SettingsReaderScreen : SearchableSettings {
     override fun getPreferences(): List<Preference> {
         val context = LocalContext.current
         val readerPref = remember { context.appGraph.readerPreferences }
+        val einkPreferences = remember { context.appGraph.einkPreferences }
+        val transitionsDisabled by remember { einkPreferences.pageTransitionsDisabledChanges() }
+            .collectAsState(einkPreferences.isPageTransitionsDisabled())
 
         return listOf(
             Preference.PreferenceItem.ListPreference(
@@ -60,6 +64,7 @@ data object SettingsReaderScreen : SearchableSettings {
             Preference.PreferenceItem.SwitchPreference(
                 preference = readerPref.pageTransitions,
                 title = stringResource(MR.strings.pref_page_transitions),
+                visible = !transitionsDisabled,
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = readerPref.loadAheadOnlyOverWifi,
@@ -117,11 +122,16 @@ data object SettingsReaderScreen : SearchableSettings {
     @Composable
     private fun getEInkGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val flashPageState by readerPreferences.flashOnPageChange.collectAsState()
+        val context = LocalContext.current
+        val einkPreferences = remember { context.appGraph.einkPreferences }
+        val einkFlash by remember { einkPreferences.flashOnPageTurnChanges() }
+            .collectAsState(einkPreferences.isFlashOnPageTurn())
 
         val flashColorPref = readerPreferences.flashColor
 
         return Preference.PreferenceGroup(
             title = "E-Ink",
+            visible = !einkFlash,
             preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.flashOnPageChange,
@@ -374,6 +384,10 @@ data object SettingsReaderScreen : SearchableSettings {
     private fun getNavigationGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val readWithVolumeKeysPref = readerPreferences.readWithVolumeKeys
         val readWithVolumeKeys by readWithVolumeKeysPref.collectAsState()
+        val context = LocalContext.current
+        val einkPreferences = remember { context.appGraph.einkPreferences }
+        val einkVolumeKeys by remember { einkPreferences.volumeKeyPagingChanges() }
+            .collectAsState(einkPreferences.isVolumeKeyPaging())
 
         val verticalNavigator by readerPreferences.verticalNavigator.collectAsState()
 
@@ -383,11 +397,12 @@ data object SettingsReaderScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readWithVolumeKeysPref,
                     title = stringResource(MR.strings.pref_read_with_volume_keys),
+                    visible = !einkVolumeKeys,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.readWithVolumeKeysInverted,
                     title = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
-                    visible = readWithVolumeKeys,
+                    visible = readWithVolumeKeys || einkVolumeKeys,
                 ),
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = readerPreferences.verticalNavigator,

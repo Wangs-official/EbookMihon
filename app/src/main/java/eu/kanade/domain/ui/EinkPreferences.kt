@@ -48,7 +48,11 @@ class EinkPreferences(
 
     fun isVolumeKeyPaging(): Boolean = locked(volumeKeyPaging)
 
+    fun volumeKeyPagingChanges(): Flow<Boolean> = lockedChanges(volumeKeyPaging)
+
     fun isPageTransitionsDisabled(): Boolean = locked(disablePageTransitions)
+
+    fun pageTransitionsDisabledChanges(): Flow<Boolean> = lockedChanges(disablePageTransitions)
 
     fun isFlashOnPageTurn(): Boolean = locked(flashOnPageTurn)
 
